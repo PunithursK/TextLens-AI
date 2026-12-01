@@ -1,0 +1,51 @@
+# ==============================================================================
+# TextLens — Git Ignore Rules
+# ==============================================================================
+
+# 1. Raw 7.5 GB Hugging Face Parquet Dataset (LOCAL ONLY - Do not push to GitHub)
+Datasets/
+dataset_*.parquet
+
+# 2. Track Processed Splits and Reports (KEEP IN GITHUB)
+!dataset/
+!dataset/processed/
+!dataset/processed/*.parquet
+!dataset/reports/
+!dataset/reports/*
+
+# 3. Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# 4. Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# 5. Local Runtime Logs
+*.log
+app.log
+
+# 6. Local Database (Keep SQLite instances local)
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# 7. Generated Document Uploads and PDF/Markdown Exports
+uploads/exports/*
+!uploads/exports/.gitkeep
+
+# 8. Temporary Training Caches & Checkpoints
+dataset/processed/features_cache_*.npz
+models/checkpoints/
+checkpoints/
+runs/
+
+# 9. Environment & Secrets
+.env
+.env.*
+.DS_Store
+Thumbs.db

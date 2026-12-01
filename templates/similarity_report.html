@@ -1,0 +1,1187 @@
+{% extends "base.html" %}
+
+{% block title %}TextLens Document Intelligence • Similarity Report — {{ doc_metadata.filename }}{% endblock %}
+
+{% block content %}
+<style>
+/* ==========================================================================
+   TextLens Institutional Similarity Report Stylesheet
+   Publication-Grade Design System: Local Corpus Comparative Analysis
+   ========================================================================== */
+.sim-container {
+    max-width: 1040px;
+    margin: 0 auto 50px auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+}
+
+/* Action Bar */
+.sim-action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.sim-action-links {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Sheet Card Container (Matches Publication A4 Architecture) */
+.sim-sheet {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+    padding: 38px 44px;
+    margin-bottom: 36px;
+    position: relative;
+}
+
+/* Header & Official Branding */
+.sim-brand-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 22px;
+}
+.sim-brand-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.sim-logo-stage {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #07060A;
+    flex-shrink: 0;
+}
+.sim-official-logo {
+    height: 44px;
+    width: auto;
+    aspect-ratio: 601 / 353;
+    object-fit: contain;
+    display: block;
+}
+.sim-title-group h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 3px 0;
+    letter-spacing: -0.01em;
+}
+.sim-sub-banner {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0284c7;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.sim-sub-desc {
+    font-size: 11.5px;
+    color: #64748b;
+    margin: 0;
+}
+.sim-submission-pill {
+    text-align: right;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 14px;
+}
+.sim-submission-pill .lbl {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.04em;
+}
+.sim-submission-pill .val {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    font-family: monospace;
+}
+.sim-verified-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #10b981;
+    margin-top: 2px;
+}
+
+/* Metadata Strip */
+.sim-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.sim-meta-cell .m-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.03em;
+    margin-bottom: 2px;
+}
+.sim-meta-cell .m-val {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sim-meta-cell .m-sub {
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* Prominent KPI & Classification Card */
+.sim-kpi-banner {
+    display: grid;
+    grid-template-columns: 200px 210px 1fr;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 22px 24px;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 24px;
+}
+.sim-score-box .s-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+}
+.sim-score-box .s-val {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+.sim-score-box .s-sub {
+    font-size: 11px;
+    color: #64748b;
+}
+.sim-grade-box {
+    border-left: 1px solid #e2e8f0;
+    padding-left: 20px;
+}
+.sim-grade-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+}
+.sim-scale-box {
+    border-left: 1px solid #e2e8f0;
+    padding-left: 20px;
+}
+.sim-scale-bar-wrap {
+    margin-top: 10px;
+    position: relative;
+}
+.sim-scale-track {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+.sim-scale-band {
+    height: 100%;
+}
+.sim-scale-pin {
+    position: absolute;
+    top: -5px;
+    width: 4px;
+    height: 20px;
+    background: #0f172a;
+    border-radius: 2px;
+    transform: translateX(-50%);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.sim-scale-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+/* Two-Column Middle Section */
+.sim-mid-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+.sim-panel {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 20px;
+    background: #ffffff;
+}
+.sim-panel-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 3px;
+}
+.sim-panel-desc {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 16px;
+}
+
+/* Source Diversity Bar Items */
+.source-bar-item {
+    margin-bottom: 12px;
+}
+.source-bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    margin-bottom: 4px;
+}
+.source-bar-track {
+    background: #f1f5f9;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.source-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+/* Breakdown Progress Items */
+.breakdown-row {
+    margin-bottom: 14px;
+}
+.breakdown-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.breakdown-bar-track {
+    background: #f1f5f9;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.breakdown-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+/* Parameters & Scope Tables */
+.sim-param-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.sim-param-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #f1f5f9;
+}
+.sim-param-table td.lbl {
+    font-weight: 700;
+    color: #334155;
+    width: 55%;
+}
+.sim-param-table td.val {
+    font-weight: 700;
+    color: #0284c7;
+    text-align: right;
+}
+.sim-param-sub {
+    font-size: 10px;
+    color: #64748b;
+    display: block;
+    margin-top: 1px;
+}
+
+/* Verification Seal Section */
+.sim-verify-seal {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+}
+.sim-qr-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sim-seal-info h4 {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+}
+.sim-seal-info p {
+    font-size: 11px;
+    color: #475569;
+    margin: 0 0 6px 0;
+    line-height: 1.5;
+}
+.sim-hash-digest {
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: #0284c7;
+    background: #e0f2fe;
+    padding: 2px 8px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+/* SHEET 2: Matched Source Dossier */
+.dossier-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.dossier-kpi-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 14px 16px;
+}
+.dossier-kpi-card .d-lbl {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+}
+.dossier-kpi-card .d-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+}
+.dossier-kpi-card .d-sub {
+    font-size: 10px;
+    color: #64748b;
+}
+
+.dossier-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+}
+.dossier-table th {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    letter-spacing: 0.03em;
+}
+.dossier-table td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12.5px;
+    vertical-align: middle;
+}
+.dossier-table tr:hover {
+    background: #f8fafc;
+}
+.source-citation-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 11px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+/* SHEET 3: Methodology Columns */
+.method-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+.method-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 20px;
+    border-top: 4px solid #0284c7;
+}
+.method-card h3 {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+}
+.method-card .method-subtitle {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0284c7;
+    margin-bottom: 10px;
+}
+.method-card p {
+    font-size: 11.5px;
+    color: #334155;
+    line-height: 1.6;
+    margin: 0 0 8px 0;
+}
+
+.specs-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-top: 10px;
+}
+.specs-table th {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11.5px;
+}
+.specs-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.specs-table td.spec-lbl {
+    font-weight: 700;
+    color: #475569;
+    width: 25%;
+}
+
+/* SHEET 4: Document Highlighting */
+.doc-legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 24px;
+    font-size: 11.5px;
+}
+.doc-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.doc-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+.doc-text-body {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 15px;
+    line-height: 1.85;
+    color: #0f172a;
+}
+.doc-paragraph {
+    margin-bottom: 18px;
+    text-align: justify;
+}
+.sim-highlight-span {
+    padding: 2px 4px;
+    border-radius: 2px;
+    border-bottom: 2px solid;
+}
+.sim-inline-tag {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 10.5px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+/* TextLens Dark-First Theme Alignment for Similarity Report Sheets */
+[data-theme="dark"] .sim-container {
+    color: var(--text-primary, #F8FAFC);
+}
+[data-theme="dark"] .sim-sheet {
+    background: var(--bg-surface, #0F0D17);
+    border-color: var(--tl-border, #2B2542);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+[data-theme="dark"] .sim-brand-header {
+    border-bottom-color: var(--tl-border-subtle, #201C31);
+}
+[data-theme="dark"] .sim-title-group h1,
+[data-theme="dark"] .sim-sheet h2,
+[data-theme="dark"] .sim-panel-title,
+[data-theme="dark"] .sim-seal-info h4,
+[data-theme="dark"] .dossier-kpi-card .d-val,
+[data-theme="dark"] .method-card h3,
+[data-theme="dark"] .sim-submission-pill .val,
+[data-theme="dark"] .sim-meta-cell .m-val {
+    color: var(--text-primary, #F8FAFC) !important;
+}
+[data-theme="dark"] .sim-meta-grid,
+[data-theme="dark"] .sim-submission-pill,
+[data-theme="dark"] .sim-verify-seal,
+[data-theme="dark"] .dossier-kpi-card,
+[data-theme="dark"] .method-card,
+[data-theme="dark"] .doc-legend-bar {
+    background: var(--bg-surface-elevated, #161322);
+    border-color: var(--tl-border, #2B2542);
+}
+[data-theme="dark"] .sim-kpi-banner,
+[data-theme="dark"] .sim-panel,
+[data-theme="dark"] .specs-table {
+    background: var(--bg-surface-elevated, #161322);
+    border-color: var(--tl-border, #2B2542);
+}
+[data-theme="dark"] .sim-grade-box {
+    border-left-color: var(--tl-border, #2B2542);
+}
+[data-theme="dark"] .sim-param-table td,
+[data-theme="dark"] .dossier-table td,
+[data-theme="dark"] .specs-table td {
+    border-bottom-color: var(--tl-border-subtle, #201C31);
+    color: var(--text-secondary, #CBD5E1);
+}
+[data-theme="dark"] .sim-param-table td.lbl,
+[data-theme="dark"] .specs-table td.spec-lbl {
+    color: var(--text-primary, #F8FAFC);
+}
+[data-theme="dark"] .dossier-table td strong {
+    color: var(--text-primary, #F8FAFC) !important;
+}
+[data-theme="dark"] .dossier-table tr:hover {
+    background: var(--tl-surface-hover, #26213B);
+}
+[data-theme="dark"] .source-bar-track,
+[data-theme="dark"] .breakdown-bar-track {
+    background: var(--bg-subtle, #1C182B);
+}
+[data-theme="dark"] .source-bar-head span:first-child {
+    color: var(--text-primary, #F8FAFC) !important;
+}
+[data-theme="dark"] .sim-hash-digest {
+    background: rgba(6, 182, 212, 0.16);
+    color: #38BDF8;
+}
+[data-theme="dark"] .doc-text-body {
+    color: var(--text-primary, #F8FAFC);
+}
+[data-theme="dark"] .sim-sub-desc,
+[data-theme="dark"] .sim-panel-desc,
+[data-theme="dark"] .sim-meta-cell .m-lbl,
+[data-theme="dark"] .sim-meta-cell .m-sub,
+[data-theme="dark"] .sim-seal-info p,
+[data-theme="dark"] .method-card p {
+    color: var(--text-secondary, #CBD5E1);
+}
+</style>
+
+<div class="sim-container">
+    <!-- Top Action Bar -->
+    <div class="sim-action-bar">
+        <a href="{{ url_for('document_analyzer') }}" class="btn btn-secondary" style="font-size: 13px;">
+            &larr; Back to Document Analyzer
+        </a>
+        <div class="sim-action-links">
+            <a href="{{ url_for('export_similarity_pdf', analysis_id=doc_metadata.analysis_id) }}" class="btn btn-primary" style="font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download Similarity Report PDF
+            </a>
+            <a href="{{ url_for('view_ai_report', analysis_id=doc_metadata.analysis_id) }}" class="btn btn-secondary" style="font-size: 13px;">
+                Switch to AI Detection Report &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 1 / SHEET 1: SIMILARITY OVERVIEW & SCOPE
+         ===================================================================== -->
+    <div class="sim-sheet">
+        <!-- Top Official Branding -->
+        <div class="sim-brand-header">
+            <div class="sim-brand-left">
+                <span class="sim-logo-stage">
+                    <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="sim-official-logo">
+                </span>
+                <div class="sim-title-group">
+                    <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #06B6D4; margin-bottom: 2px;">
+                        Similarity Report
+                    </div>
+                    <h1>Corpus Overlap &amp; Attribution Analysis</h1>
+                    <div class="sim-sub-banner">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        Local Reference Corpus Matching
+                    </div>
+                    <p class="sim-sub-desc">Normalized n-gram shingle comparison (n=8) against the local reference corpus</p>
+                </div>
+            </div>
+            <div class="sim-submission-pill">
+                <div class="lbl">Report ID</div>
+                <div class="val">#{{ doc_metadata.display_id or doc_metadata.analysis_id[:8] }}</div>
+                <div class="sim-verified-tag">
+                    LOCAL CORPUS
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Information Cards -->
+        <div class="sim-meta-grid">
+            <div class="sim-meta-cell">
+                <div class="m-lbl">Document Author</div>
+                <div class="m-val">{{ doc_metadata.author or 'Not specified' }}</div>
+                <div class="m-sub">{{ doc_metadata.document_type or 'Document' }}</div>
+            </div>
+            <div class="sim-meta-cell">
+                <div class="m-lbl">Document Title</div>
+                <div class="m-val" title="{{ doc_metadata.filename }}">{{ doc_metadata.filename }}</div>
+                <div class="m-sub">{{ doc_metadata.total_pages or 1 }} Unit(s) • {{ "{:,}".format(similarity_data.total_words) }} Words</div>
+            </div>
+            <div class="sim-meta-cell">
+                <div class="m-lbl">Comparison Scope</div>
+                <div class="m-val" style="color: #06B6D4;">Local Corpus Index (corpus/)</div>
+                <div class="m-sub">{{ doc_metadata.submission_date }}</div>
+            </div>
+        </div>
+
+        <!-- Prominent Similarity Percentage & Overlap Band -->
+        {% set sim_pct = similarity_data.similarity_percentage %}
+        {% if sim_pct <= 10.0 %}
+            {% set grade_color = "#10b981" %}
+            {% set grade_bg = "rgba(16, 185, 129, 0.14)" %}
+            {% set grade_lbl = "Band A: Low Overlap" %}
+            {% set grade_exp = "Minimal textual overlap detected across the reference corpus (0% - 10%)." %}
+        {% elif sim_pct <= 40.0 %}
+            {% set grade_color = "#06b6d4" %}
+            {% set grade_bg = "rgba(6, 182, 212, 0.14)" %}
+            {% set grade_lbl = "Band B: Moderate Overlap" %}
+            {% set grade_exp = "Moderate overlap detected; check citations for matched spans (11% - 40%)." %}
+        {% elif sim_pct <= 60.0 %}
+            {% set grade_color = "#f59e0b" %}
+            {% set grade_bg = "rgba(245, 158, 11, 0.14)" %}
+            {% set grade_lbl = "Band C: High Overlap" %}
+            {% set grade_exp = "High overlapping passage density; detailed source inspection advised (41% - 60%)." %}
+        {% else %}
+            {% set grade_color = "#ef4444" %}
+            {% set grade_bg = "rgba(239, 68, 68, 0.14)" %}
+            {% set grade_lbl = "Band D: Extensive Overlap" %}
+            {% set grade_exp = "Extensive corpus overlap identified across the document (61% - 100%)." %}
+        {% endif %}
+
+        <div class="sim-kpi-banner">
+            <div class="sim-score-box">
+                <div class="s-lbl">Similarity Index</div>
+                <div class="s-val" style="color: {{ grade_color }};">
+                    {{ "%.1f"|format(sim_pct) }}%
+                </div>
+                <div class="s-sub">Matched {{ "{:,}".format(similarity_data.matched_words) }} of {{ "{:,}".format(similarity_data.total_words) }} words</div>
+            </div>
+
+            <div class="sim-grade-box">
+                <div class="s-lbl">TextLens Classification</div>
+                <div class="sim-grade-badge" style="background: {{ grade_bg }}; color: {{ grade_color }}; border: 1px solid {{ grade_color }};">
+                    {{ grade_lbl }}
+                </div>
+                <div style="font-size: 11px; color: #64748b; line-height: 1.4;">{{ grade_exp }}</div>
+            </div>
+
+            <div class="sim-scale-box">
+                <div class="s-lbl" style="display: flex; justify-content: space-between;">
+                    <span>Containment Spectrum</span>
+                    <strong style="color: {{ grade_color }};">{{ "%.1f"|format(sim_pct) }}%</strong>
+                </div>
+                <div class="sim-scale-bar-wrap">
+                    <div class="sim-scale-track">
+                        <div class="sim-scale-band" style="width: 10%; background: #10b981;" title="Grade A (0-10%)"></div>
+                        <div class="sim-scale-band" style="width: 30%; background: #0284c7;" title="Grade B (11-40%)"></div>
+                        <div class="sim-scale-band" style="width: 20%; background: #f59e0b;" title="Grade C (41-60%)"></div>
+                        <div class="sim-scale-band" style="width: 40%; background: #ef4444;" title="Grade D (61-100%)"></div>
+                    </div>
+                    <div class="sim-scale-pin" style="left: {{ [sim_pct, 2]|max }}%;"></div>
+                </div>
+                <div class="sim-scale-ticks">
+                    <span>0%</span><span>10%</span><span>40%</span><span>60%</span><span>100%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Grid: Source Diversity Chart & Matched Content Breakdown -->
+        <div class="sim-mid-grid">
+            <!-- Visual Source Diversity Distribution -->
+            <div class="sim-panel">
+                <div class="sim-panel-title">Visual Source Diversity Distribution</div>
+                <div class="sim-panel-desc">Comparative matching volume across indexed reference documents</div>
+
+                {% if similarity_data.sources %}
+                    {% for s in similarity_data.sources[:4] %}
+                    <div class="source-bar-item">
+                        <div class="source-bar-head">
+                            <span style="font-weight: 700; color: #1e293b;">
+                                <span class="source-citation-badge" style="background: {{ s.color.badge_bg }}; padding: 1px 6px; font-size: 9.5px; margin-right: 4px;">{{ s.location_id }}</span>
+                                {{ s.source_title }}
+                            </span>
+                            <strong style="color: {{ s.color.badge_bg }};">{{ "%.1f"|format(s.percentage) }}%</strong>
+                        </div>
+                        <div class="source-bar-track">
+                            <div class="source-bar-fill" style="width: {{ s.percentage }}%; background: {{ s.color.badge_bg }};"></div>
+                        </div>
+                        <div style="font-size: 10px; color: #64748b; margin-top: 2px;">{{ s.source_domain }} • {{ s.matched_words }} matched words</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align: center; padding: 28px 12px; background: #f0fdf4; border-radius: 6px; border: 1px solid #bbf7d0;">
+                        <div style="color: #10b981; font-size: 24px; font-weight: 800; margin-bottom: 4px;">100%</div>
+                        <div style="font-size: 13px; font-weight: 700; color: #065f46;">Original Authentic Content</div>
+                        <div style="font-size: 11px; color: #166534; margin-top: 2px;">No matching passages identified in comparison corpus.</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Matched Content Breakdown (Genuine Measured Word Alignments) -->
+            {% set exact_pct = similarity_data.exact_percentage if similarity_data.exact_percentage is defined else sim_pct %}
+            {% set near_pct = similarity_data.near_percentage if similarity_data.near_percentage is defined else 0.0 %}
+            {% set unmatched_pct = similarity_data.content_composition.unmatched_percentage|default(100.0 - sim_pct)|round(1) %}
+
+            <div class="sim-panel">
+                <div class="sim-panel-title">Matched Content Breakdown</div>
+                <div class="sim-panel-desc">Measured token alignment across matched corpus spans</div>
+
+                <div class="breakdown-row">
+                    <div class="breakdown-head">
+                        <span style="color: #ef4444;">Verbatim Word Matches</span>
+                        <span style="color: #ef4444;">{{ "%.1f"|format(exact_pct) }}%</span>
+                    </div>
+                    <div class="breakdown-bar-track">
+                        <div class="breakdown-bar-fill" style="width: {{ exact_pct }}%; background: #ef4444;"></div>
+                    </div>
+                    <div style="font-size: 10.5px; color: var(--text-muted, #64748b); margin-top: 2px;">Tokens matching verbatim (case-insensitive) within matched passages</div>
+                </div>
+
+                <div class="breakdown-row">
+                    <div class="breakdown-head">
+                        <span style="color: #f59e0b;">Near-Match Variants</span>
+                        <span style="color: #f59e0b;">{{ "%.1f"|format(near_pct) }}%</span>
+                    </div>
+                    <div class="breakdown-bar-track">
+                        <div class="breakdown-bar-fill" style="width: {{ near_pct }}%; background: #f59e0b;"></div>
+                    </div>
+                    <div style="font-size: 10.5px; color: var(--text-muted, #64748b); margin-top: 2px;">Tokens inside matched clusters differing in formatting or punctuation</div>
+                </div>
+
+                <div class="breakdown-row">
+                    <div class="breakdown-head">
+                        <span style="color: #10b981;">Unmatched Content (Original)</span>
+                        <span style="color: #10b981;">{{ unmatched_pct }}%</span>
+                    </div>
+                    <div class="breakdown-bar-track">
+                        <div class="breakdown-bar-fill" style="width: {{ unmatched_pct }}%; background: #10b981;"></div>
+                    </div>
+                    <div style="font-size: 10.5px; color: #64748b; margin-top: 2px;">Original academic prose unique to the author</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lower Grid: Excluded Content & Comparison Repository Scope -->
+        <div class="sim-mid-grid">
+            <div class="sim-panel">
+                <div class="sim-panel-title">Excluded Content Information</div>
+                <div class="sim-panel-desc">Pre-filtering rules applied prior to containment scoring</div>
+                <table class="sim-param-table">
+                    <tr>
+                        <td class="lbl">
+                            Quotes &amp; Cited Blocks
+                            <span class="sim-param-sub">Suppresses verified typographic quotations</span>
+                        </td>
+                        <td class="val">{{ similarity_data.exclusions_applied.quotes|default('Excluded') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">
+                            References / Bibliography
+                            <span class="sim-param-sub">Isolates trailing bibliographic citations</span>
+                        </td>
+                        <td class="val">{{ similarity_data.exclusions_applied.references|default('Excluded') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">
+                            Short Matches (&lt; 14 words)
+                            <span class="sim-param-sub">Filters common idioms &amp; academic boilerplate</span>
+                        </td>
+                        <td class="val">{{ similarity_data.exclusions_applied.words_less_than_14|default('Excluded') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">
+                            Excluded Content Volume
+                            <span class="sim-param-sub">Zero false-positive containment safeguard</span>
+                        </td>
+                        <td class="val">{{ similarity_data.content_composition.words_lt_14_percentage|default(0.0) }}%</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sim-panel">
+                <div class="sim-panel-title">Local Corpus Scope</div>
+                <div class="sim-panel-desc">Reference index parameters and matching settings</div>
+                <table class="sim-param-table">
+                    <tr>
+                        <td class="lbl">
+                            Indexed Repository
+                            <span class="sim-param-sub">Reference JSON &amp; TXT documents</span>
+                        </td>
+                        <td class="val">Local Corpus (corpus/)</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">
+                            Indexed Document Count
+                            <span class="sim-param-sub">Documents loaded in active index</span>
+                        </td>
+                        <td class="val">{{ similarity_data.database_selection.corpus_documents_count|default(5) }} Works</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">
+                            Matching Algorithm
+                            <span class="sim-param-sub">Normalized token shingles</span>
+                        </td>
+                        <td class="val">Shingled N-Gram (n=8)</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">
+                            Comparison Boundary
+                            <span class="sim-param-sub">Matches indexed repository only</span>
+                        </td>
+                        <td class="val" style="color: #10b981;">Local Corpus Only</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Export Reference Summary Box -->
+        <div class="sim-verify-seal">
+            <div class="sim-qr-box">
+                <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><line x1="7" y1="7" x2="7.01" y2="7"></line><line x1="17" y1="7" x2="17.01" y2="7"></line><line x1="7" y1="17" x2="7.01" y2="17"></line><line x1="17" y1="17" x2="17.01" y2="17"></line></svg>
+            </div>
+            <div class="sim-seal-info">
+                <h4>Report Export Reference</h4>
+                <p>
+                    Summary metadata for TextLens Report #{{ doc_metadata.display_id or doc_metadata.analysis_id }}. Similarity percentages measure overlapping n-gram spans against documents indexed inside the configured local reference directory.
+                </p>
+                <div>
+                    <span class="sim-hash-digest">REPORT ID: #{{ doc_metadata.display_id or doc_metadata.analysis_id }} • {{ "%.1f"|format(sim_pct) }}% OVERLAP • {{ doc_metadata.submission_date }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 2 / SHEET 2: SOURCE ANALYSIS & MATCHED REFERENCE DOSSIER
+         ===================================================================== -->
+    <div class="sim-sheet">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-strong, #cbd5e1); padding-bottom: 12px; margin-bottom: 24px;">
+            <div>
+                <h2 style="font-size: 18px; font-weight: 800; margin: 0 0 2px 0;">
+                    Source Analysis • Matched Reference Index
+                </h2>
+                <div style="font-size: 12px; color: var(--text-muted, #64748b);">
+                    Local Corpus Overlap &amp; Source Attribution
+                </div>
+            </div>
+            <span style="font-size: 11.5px; font-weight: 700; color: #06B6D4; background: rgba(6, 182, 212, 0.14); padding: 4px 10px; border-radius: 4px;">
+                Section 02 • Matched Sources
+            </span>
+        </div>
+
+        <!-- 4 KPI Summary Cards -->
+        <div class="dossier-kpi-row">
+            <div class="dossier-kpi-card">
+                <div class="d-lbl">Matched Sources</div>
+                <div class="d-val">{{ similarity_data.matched_sources_count }}</div>
+                <div class="d-sub">Referenced local documents</div>
+            </div>
+            <div class="dossier-kpi-card">
+                <div class="d-lbl">Matched Words</div>
+                <div class="d-val">{{ "{:,}".format(similarity_data.matched_words) }}</div>
+                <div class="d-sub">Overlapping text tokens</div>
+            </div>
+            <div class="dossier-kpi-card">
+                <div class="d-lbl">Total Similarity</div>
+                <div class="d-val" style="color: {{ grade_color }};">{{ "%.1f"|format(sim_pct) }}%</div>
+                <div class="d-sub">Overall overlap share</div>
+            </div>
+            <div class="dossier-kpi-card">
+                <div class="d-lbl">Indexed Corpus</div>
+                <div class="d-val" style="color: #10b981;">{{ similarity_data.database_selection.corpus_documents_count|default(5) }}</div>
+                <div class="d-sub">Local corpus documents</div>
+            </div>
+        </div>
+
+        <!-- Transparent Matched Source Dossier Table -->
+        <table class="dossier-table">
+            <thead>
+                <tr>
+                    <th style="width: 130px;">Citation Badge</th>
+                    <th>Matched Reference Title &amp; Local Corpus Origin</th>
+                    <th style="width: 150px;">Source Type</th>
+                    <th style="width: 120px;">Matching Words</th>
+                    <th style="width: 110px;">Coverage %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in similarity_data.sources %}
+                <tr>
+                    <td>
+                        <span class="source-citation-badge" style="background: {{ s.color.badge_bg }};">
+                            [Source {{ s.location_id }}]
+                        </span>
+                    </td>
+                    <td>
+                        <strong style="color: #0f172a; font-size: 13px;">{{ s.source_title }}</strong>
+                        <div style="font-size: 11px; color: #64748b; margin-top: 2px; font-family: monospace;">
+                            {{ s.source_domain }}
+                        </div>
+                    </td>
+                    <td style="color: #475569; font-weight: 600;">{{ s.source_type }}</td>
+                    <td style="font-weight: 700; color: #0f172a;">{{ "{:,}".format(s.matched_words) }} words</td>
+                    <td>
+                        <strong style="font-size: 14px; color: {{ s.color.badge_bg }};">
+                            {% if s.percentage < 1 %}&lt; 1%{% else %}{{ "%.1f"|format(s.percentage) }}%{% endif %}
+                        </strong>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #64748b; padding: 36px 20px;">
+                        <div style="font-size: 14px; font-weight: 700; color: #10b981; margin-bottom: 4px;">
+                            Zero Similarity Detected in Comparison Corpus
+                        </div>
+                        <div style="font-size: 12px; color: #64748b;">
+                            This document was compared against reference documents in the local corpus (corpus/). Zero passages met or exceeded the {{ similarity_data.exclusions_applied.min_word_threshold|default(14) }}-word matching threshold.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 3 / SHEET 3: SIMILARITY METHODOLOGY & VERIFICATION INDEX
+         ===================================================================== -->
+    <div class="sim-sheet">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 24px;">
+            <div>
+                <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 2px 0;">
+                    Similarity Methodology &amp; Verification Index
+                </h2>
+                <div style="font-size: 12px; color: #64748b;">
+                    Algorithmic Architecture, Containment Principles &amp; Corpus Integrity
+                </div>
+            </div>
+            <span style="font-size: 11.5px; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 4px 10px; border-radius: 4px;">
+                Page 3 of Institutional Audit
+            </span>
+        </div>
+
+        <div class="method-grid">
+            <div class="method-card" style="border-top-color: #0284c7;">
+                <h3>1. Shingled N-Gram Tokenization</h3>
+                <div class="method-subtitle">Unicode NFKD Normalization &amp; Shingling</div>
+                <p>
+                    TextLens normalizes input tokens via Unicode NFKD decomposition, case folding, and systematic punctuation stripping
+                    to prevent evasion through non-standard unicode homoglyphs or zero-width delimiters.
+                </p>
+                <p>
+                    The normalized text stream is indexed using overlapping k-word shingles (n=8). This captures exact lexical phrasing
+                    while maintaining boundary invariance across diverse paragraph structures and formatting layouts.
+                </p>
+            </div>
+
+            <div class="method-card" style="border-top-color: #10b981;">
+                <h3>2. Sliding Window Analysis</h3>
+                <div class="method-subtitle">Seed Matching &amp; Contiguous Expansion</div>
+                <p>
+                    Sliding-window hash evaluation rapidly detects seed shingle collisions against pre-indexed reference document
+                    shingle tables in the local repository.
+                </p>
+                <p>
+                    Candidate seed hits trigger a greedy contiguous expansion algorithm evaluating surrounding tokens. Adjacent
+                    matches separated by &le; 3 words are clustered into unified contiguous containment blocks, calculating exact
+                    character-level offsets.
+                </p>
+            </div>
+
+            <div class="method-card" style="border-top-color: #f59e0b;">
+                <h3>3. Exclusion Filtering Architecture</h3>
+                <div class="method-subtitle">False-Positive Mitigation &amp; Safeguards</div>
+                <p>
+                    To prevent metric distortion, TextLens applies three deterministic filters:
+                </p>
+                <p>
+                    • <strong>Regularized Quotation Parsing:</strong> Excludes cited verbatim quotes in standard and typographic smart marks.<br>
+                    • <strong>Bibliographic Boundary Detection:</strong> Isolates reference and bibliography sections.<br>
+                    • <strong>14-Word Threshold Safeguard:</strong> Filters out common academic vernacular, idioms, and boilerplate phrasing (&lt; 14 words) ensuring zero false-positive inflation.
+                </p>
+            </div>
+
+            <div class="method-card" style="border-top-color: #ef4444;">
+                <h3>4. Local Corpus Boundaries</h3>
+                <div class="method-subtitle">Scope of Local Shingle Comparison</div>
+                <p>
+                    TextLens compares submitted text strictly against the documents indexed in the local reference folder (<code>corpus/</code>). Because screening runs only on the configured reference index rather than live external web search, similarity percentages reflect matches within that local corpus.
+                </p>
+            </div>
+        </div>
+
+        <!-- Technical Specifications Table -->
+        <table class="specs-table">
+            <thead>
+                <tr>
+                    <th colspan="4">Similarity Engine Specifications</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="spec-lbl">Matching Engine</td>
+                    <td>TextLens Local Shingle Engine</td>
+                    <td class="spec-lbl">Span Resolution</td>
+                    <td style="color: #06B6D4; font-weight: 700;">Exact Character Offsets</td>
+                </tr>
+                <tr>
+                    <td class="spec-lbl">Shingle Resolution</td>
+                    <td>k = 8 Overlapping Normalized Tokens</td>
+                    <td class="spec-lbl">Exclusion Filters</td>
+                    <td>Quotes, References, &lt; {{ similarity_data.exclusions_applied.min_word_threshold|default(14) }} Words</td>
+                </tr>
+                <tr>
+                    <td class="spec-lbl">Corpus Indexing</td>
+                    <td>Local Index (corpus/)</td>
+                    <td class="spec-lbl">Gap Merging</td>
+                    <td style="color: #10b981; font-weight: 700;">Up to 3 Intervening Words</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 4+ / SHEET 4: ORIGINAL DOCUMENT WITH INLINE SIMILARITY HIGHLIGHTS
+         ===================================================================== -->
+    <div class="sim-sheet">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-strong, #cbd5e1); padding-bottom: 12px; margin-bottom: 20px;">
+            <div>
+                <h2 style="font-size: 18px; font-weight: 800; margin: 0 0 2px 0;">
+                    Original Document • Inline Similarity Highlights
+                </h2>
+                <div style="font-size: 12px; color: var(--text-muted, #64748b);">
+                    Full document prose with source-coded matching spans • {{ doc_metadata.filename }}
+                </div>
+            </div>
+            <span style="font-size: 11.5px; font-weight: 700; color: #06B6D4; background: rgba(6, 182, 212, 0.14); padding: 4px 10px; border-radius: 4px;">
+                Section 04 • Document View
+            </span>
+        </div>
+
+        <!-- Source Legend Bar -->
+        {% if similarity_data.sources %}
+        <div class="doc-legend-bar">
+            <span style="font-weight: 700; color: var(--text-muted, #475569); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.04em;">
+                Matched Sources:
+            </span>
+            {% for s in similarity_data.sources %}
+            <div class="doc-legend-item">
+                <span class="source-citation-badge" style="background: {{ s.color.badge_bg }}; padding: 1px 6px; font-size: 10px;">
+                    [Source {{ s.location_id }}]
+                </span>
+                <span style="font-weight: 600;">{{ s.source_title[:32] }}{% if s.source_title|length > 32 %}...{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Complete Original Document Text with Inline Highlighting -->
+        <div class="doc-text-body">
+            {% if similarity_data.annotated_paragraphs %}
+                {% for para in similarity_data.annotated_paragraphs %}
+                <p class="sim-doc-paragraph">
+                    {% for seg in para.segments %}
+                        {% if seg.type == 'match' %}
+                            <span class="sim-inline-match"
+                                  style="--hl-light-bg: {{ seg.color.highlight_bg }}; --hl-light-text: {{ seg.color.text }}; --hl-border: {{ seg.color.border }}; --hl-dark-bg: {{ seg.color.dark_bg }}; --hl-dark-bg-hover: {{ seg.color.dark_bg_hover }}; --hl-dark-text: {{ seg.color.dark_text }};"
+                                  title="Matched Source {{ seg.location_id }}: {{ seg.source_title }} ({{ seg.word_count }} words)">{% if not seg.is_continuation %}<span class="sim-inline-badge">{{ seg.location_id }}</span>{% endif %}{{ seg.text }}</span>
+                        {% elif seg.type == 'excluded' %}
+                            <span class="sim-inline-excluded" title="Excluded ({{ seg.reason }})">{{ seg.text }}</span>
+                        {% else %}
+                            <span>{{ seg.text }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </p>
+                {% endfor %}
+            {% elif similarity_data.matched_passages %}
+                {% for p in similarity_data.matched_passages %}
+                <p class="sim-doc-paragraph">
+                    <span class="sim-inline-match"
+                          style="--hl-light-bg: {{ p.color.highlight_bg }}; --hl-light-text: {{ p.color.text }}; --hl-border: {{ p.color.border }}; --hl-dark-bg: {{ p.color.dark_bg }}; --hl-dark-bg-hover: {{ p.color.dark_bg_hover }}; --hl-dark-text: {{ p.color.dark_text }};">
+                        <span class="sim-inline-badge">{{ p.location_id }}</span>{{ p.matched_text }}
+                    </span>
+                </p>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 40px 20px; color: var(--text-muted, #64748b); background: var(--bg-subtle, #f8fafc); border-radius: 6px; border: 1px dashed var(--border-strong, #cbd5e1);">
+                    <div style="font-size: 15px; font-weight: 700; color: var(--text-primary, #0f172a); margin-bottom: 4px;">
+                        Zero Corpus Matches Flagged
+                    </div>
+                    <div style="font-size: 12.5px;">
+                        No passage in the uploaded document met or exceeded the similarity threshold against the local corpus.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,763 @@
+{% extends "base.html" %}
+
+{% block title %}Document Forensics &amp; Dual Reports — TextLens{% endblock %}
+
+{% block content %}
+<style>
+/* TextLens Document Intelligence Workspace Styles */
+.dual-report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 28px 0;
+}
+@media (max-width: 880px) {
+    .dual-report-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.report-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.report-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+.report-card.ai-card::before {
+    background: linear-gradient(90deg, #8B5CF6, #C4B5FD);
+}
+.report-card.sim-card::before {
+    background: linear-gradient(90deg, #06B6D4, #38BDF8);
+}
+.report-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+.report-card-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+}
+.report-card-score {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1.05;
+    margin: 10px 0 6px 0;
+    letter-spacing: -0.02em;
+}
+.report-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+.workspace-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    margin-top: 18px;
+}
+@media (max-width: 1024px) {
+    .workspace-wrapper {
+        grid-template-columns: 1fr;
+    }
+}
+.doc-interactive-preview {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 36px 40px;
+    max-height: 620px;
+    overflow-y: auto;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+/* TextLens Distinct Highlighting Visual Language */
+.tl-hl-ai {
+    background: rgba(139, 92, 246, 0.22);
+    color: var(--text-primary);
+    border-bottom: 2px solid #8B5CF6;
+    padding: 2px 4px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.tl-hl-ai:hover, .tl-hl-ai.active-passage {
+    background: rgba(139, 92, 246, 0.38);
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+}
+.tl-hl-sim {
+    background: rgba(6, 182, 212, 0.2);
+    color: var(--text-primary);
+    border-bottom: 2px solid #06B6D4;
+    padding: 2px 4px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.tl-hl-sim:hover, .tl-hl-sim.active-passage {
+    background: rgba(6, 182, 212, 0.36);
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+}
+.tl-block-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #8B5CF6;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+.tl-sim-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+/* Evidence Panel & Dossier */
+.evidence-dossier {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.viewer-mode-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--bg-subtle);
+    border-radius: var(--radius-md);
+    margin: 24px 0 16px 0;
+    border: 1px solid var(--border-subtle);
+}
+.viewer-toggle-btn {
+    padding: 8px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.viewer-toggle-btn.active {
+    background: var(--tl-violet);
+    color: #FFFFFF;
+    border-color: var(--tl-violet);
+    box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+}
+.passage-nav-btn {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.passage-nav-btn:hover {
+    background: var(--tl-surface-hover);
+}
+.exclusion-options-wrap {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-top: 20px;
+}
+/* Forensic Passage Stream Cards */
+.forensic-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+.passage-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--tl-violet);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+.passage-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--tl-violet);
+}
+</style>
+
+<!-- Upload Form Card with TextLens Intelligence Configuration -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h1 class="card-title" style="font-size: 24px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Document Analysis &amp; Dual Reports
+            </h1>
+            <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
+                Generates separate <strong>AI Content Detection Report</strong> and <strong>Similarity Report</strong> from uploaded documents
+            </div>
+        </div>
+        <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-weight: 700; border: 1px solid rgba(139, 92, 246, 0.3);">
+            PDF &amp; Word DOCX
+        </span>
+    </div>
+
+    <form id="document-upload-form" method="POST" action="{{ url_for('document_analyzer') }}" enctype="multipart/form-data">
+        <input type="file" id="document-file-input" name="file" accept=".pdf,.docx" style="display: none;" required>
+
+        <div id="file-drop-zone" class="upload-zone" tabindex="0" role="button" aria-label="Drop file here or click to browse">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--tl-violet);">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+            </svg>
+            <h2 style="font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary);">
+                Drag and drop your document here, or click to browse
+            </h2>
+            <p style="font-size: 14px; color: var(--text-secondary); max-width: 800px; margin: 0 auto; line-height: 1.6;">
+                Upload Adobe PDF (<code>.pdf</code>) or Microsoft Word (<code>.docx</code>) files up to 35 MB to extract text and inspect AI patterns and corpus similarity
+            </p>
+
+            <div id="selected-file-info" style="display: none; margin-top: 20px;">
+                <span class="badge" style="font-size: 14px; padding: 8px 20px; background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3);">
+                    Selected Document: <span id="selected-file-name" style="font-weight: 700; margin-left: 6px;"></span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Similarity Exclusion Options -->
+        <div class="exclusion-options-wrap">
+            <div style="font-weight: 700; font-size: 14px; margin-bottom: 10px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                Similarity Options (Local Reference Corpus):
+            </div>
+            <div style="display: flex; gap: 24px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-secondary);">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" name="exclude_quotes" value="1" checked> Exclude Quotations
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" name="exclude_references" value="1" checked> Exclude References / Bibliography
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" name="exclude_words_14" value="1" checked> Exclude Short Matches (&lt; 14 Words)
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px;">
+                    Author: <input type="text" name="author" value="" placeholder="Optional (or file metadata)" class="form-input" style="padding: 4px 10px; font-size: 12px; width: 190px;">
+                </label>
+            </div>
+        </div>
+
+        <div id="analysis-progress-indicator" style="display: none; margin-top: 20px; padding: 20px; background: var(--bg-subtle); border: 1px solid var(--tl-violet); border-radius: var(--radius-md); text-align: center;">
+            <p style="font-size: 15px; font-weight: 600; color: var(--text-primary);">
+                Extracting complete document text, running calibrated AI detection, and querying local similarity index...
+            </p>
+        </div>
+
+        <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+            <button type="submit" id="analyze-doc-btn" class="btn btn-primary" style="padding: 12px 34px; font-size: 15px;">
+                Extract &amp; Generate Dual Reports &rarr;
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if result %}
+<!-- Document Overview & Dual Report Cards -->
+<div class="card">
+    <div class="card-header" style="flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 class="card-title" style="font-size: 22px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                Document Overview: {{ result.metadata.filename }}
+            </h2>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                Submission ID: <code>{{ doc_metadata.display_id or result.metadata.analysis_id }}</code> &bull; Total Words: {{ "{:,}".format(result.total_words) }} &bull; Format: {{ result.metadata.file_type | upper }} &bull; Total Pages: {{ doc_metadata.total_pages or 1 }} (Page 1)
+            </div>
+        </div>
+    </div>
+
+    <!-- DUAL REPORT CARDS: AI CONTENT DETECTION + SIMILARITY -->
+    <div class="dual-report-grid">
+        <!-- CARD 1: AI CONTENT DETECTION -->
+        <div class="report-card ai-card">
+            <div>
+                <div class="report-card-header">
+                    <div>
+                        <div class="report-card-title">
+                            <span style="display: inline-block; width: 10px; height: 10px; background: #8B5CF6; border-radius: 50%;"></span>
+                            AI Content Detection Report
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                            Multi-layer calibrated ensemble signal
+                        </div>
+                    </div>
+                    <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-weight: 700; border: 1px solid rgba(139, 92, 246, 0.3);">
+                        {{ ai_result.total_blocks if ai_result else 0 }} Flagged Blocks
+                    </span>
+                </div>
+
+                <div class="report-card-score" style="color: #A78BFA;">
+                    {{ "%.2f"|format(ai_result.ai_percentage if ai_result else result.ai_percentage) }}%
+                </div>
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Matched {{ ai_result.ai_matched_words if ai_result else 0 }} words showing AI-pattern signal
+                </div>
+
+                <!-- Composition Bars -->
+                <div style="display: flex; gap: 8px; height: 8px; border-radius: 4px; overflow: hidden; background: #1E1A2E; margin-bottom: 12px;">
+                    <div style="width: {{ ai_result.human_percentage if ai_result else result.human_percentage }}%; background: #10B981;" title="Human Written"></div>
+                    <div style="width: {{ ai_result.ai_percentage if ai_result else result.ai_percentage }}%; background: #8B5CF6;" title="AI Pattern"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                    <span style="color: #10B981;">Human: <strong>{{ "%.1f"|format(ai_result.human_percentage if ai_result else result.human_percentage) }}%</strong></span>
+                    <span style="color: #A78BFA;">AI: <strong>{{ "%.1f"|format(ai_result.ai_percentage if ai_result else result.ai_percentage) }}%</strong></span>
+                    <span>Excluded: <strong>0.0%</strong></span>
+                </div>
+            </div>
+
+            <div class="report-actions">
+                <a href="{{ url_for('view_ai_report', analysis_id=result.metadata.analysis_id) }}" class="btn btn-secondary" style="font-size: 13px; padding: 8px 16px;">
+                    View Full AI Report &rarr;
+                </a>
+                <a href="{{ url_for('export_ai_pdf', analysis_id=result.metadata.analysis_id) }}" class="btn btn-primary" style="font-size: 13px; padding: 8px 18px; display: inline-flex; align-items: center; gap: 6px; background: #8B5CF6; border-color: #8B5CF6;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download PDF (AI Report)
+                </a>
+            </div>
+        </div>
+
+        <!-- CARD 2: SIMILARITY REPORT -->
+        <div class="report-card sim-card">
+            <div>
+                <div class="report-card-header">
+                    <div>
+                        <div class="report-card-title">
+                            <span style="display: inline-block; width: 10px; height: 10px; background: #06B6D4; border-radius: 50%;"></span>
+                            Similarity Report (Local Corpus)
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                            Shingled n-gram comparison against indexed reference corpus
+                        </div>
+                    </div>
+                    <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #38BDF8; font-weight: 800; border: 1px solid rgba(6, 182, 212, 0.3);">
+                        Grade {{ similarity_result.grade if similarity_result else 'A' }}
+                    </span>
+                </div>
+
+                <div class="report-card-score" style="color: #38BDF8;">
+                    {{ "%.0f"|format(similarity_result.similarity_percentage if similarity_result else 0.0) }}%
+                </div>
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Matched {{ similarity_result.matched_words if similarity_result else 0 }} words across {{ similarity_result.matched_sources_count if similarity_result else 0 }} sources
+                </div>
+
+                <!-- Composition Bars -->
+                <div style="display: flex; gap: 8px; height: 8px; border-radius: 4px; overflow: hidden; background: #1E1A2E; margin-bottom: 12px;">
+                    <div style="width: {{ similarity_result.content_composition.matched_percentage if similarity_result else 0 }}%; background: #06B6D4;" title="Matched"></div>
+                    <div style="width: {{ similarity_result.content_composition.excluded_percentage if similarity_result else 0 }}%; background: #F59E0B;" title="Excluded"></div>
+                    <div style="width: {{ similarity_result.content_composition.unmatched_percentage if similarity_result else 100 }}%; background: #64748B;" title="Unmatched"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                    <span style="color: #38BDF8;">Matched: <strong>{{ similarity_result.content_composition.matched_percentage if similarity_result else 0 }}%</strong></span>
+                    <span style="color: #F59E0B;">Excluded: <strong>{{ similarity_result.content_composition.excluded_percentage if similarity_result else 0 }}%</strong></span>
+                    <span>Unmatched: <strong>{{ similarity_result.content_composition.unmatched_percentage if similarity_result else 100 }}%</strong></span>
+                </div>
+            </div>
+
+            <div class="report-actions">
+                <a href="{{ url_for('view_similarity_report', analysis_id=result.metadata.analysis_id) }}" class="btn btn-secondary" style="font-size: 13px; padding: 8px 16px;">
+                    View Full Similarity Report &rarr;
+                </a>
+                <a href="{{ url_for('export_similarity_pdf', analysis_id=result.metadata.analysis_id) }}" class="btn btn-primary" style="font-size: 13px; padding: 8px 18px; display: inline-flex; align-items: center; gap: 6px; background: #0891B2; border-color: #0891B2;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download PDF (Similarity)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE DOCUMENT WORKSPACE & EVIDENCE DOSSIER -->
+    <div style="margin-top: 36px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <div class="viewer-mode-bar">
+            <div>
+                <strong style="font-size: 16px; color: var(--text-primary);">Forensic Textual Analysis &amp; Passage Breakdown (In-Document Forensic Preview):</strong>
+                <span style="font-size: 13px; color: var(--text-muted); margin-left: 8px;">Switch highlighting layers with instant passage inspection:</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" id="toggle-ai-view" class="viewer-toggle-btn active" onclick="switchViewerMode('ai')">
+                    ✨ AI Content Highlighting
+                </button>
+                <button type="button" id="toggle-sim-view" class="viewer-toggle-btn" onclick="switchViewerMode('sim')">
+                    🔍 Similarity Highlighting
+                </button>
+            </div>
+        </div>
+
+        <!-- Split Workspace Layout: Document Canvas on Left, Evidence Dossier on Right -->
+        <div class="workspace-wrapper">
+            <!-- Left: Document Reading Canvas -->
+            <div id="doc-preview-area" class="doc-interactive-preview">
+                <!-- MODE 1: AI CONTENT HIGHLIGHTING -->
+                <div id="view-mode-ai" style="display: block;">
+                    {% if ai_result and ai_result.sentences %}
+                        {% set prev_block = namespace(id=None) %}
+                        {% for s in ai_result.sentences %}
+                            {% if s.is_flagged %}
+                                {% if s.block_id != prev_block.id %}
+                                    <span class="tl-block-marker">Block {{ s.block_id }}</span>
+                                    {% set prev_block.id = s.block_id %}
+                                {% endif %}
+                                <span class="tl-hl-ai passage-item-ai"
+                                      data-block="{{ s.block_id }}"
+                                      data-page="{{ s.page_num or 1 }}"
+                                      data-words="{{ s.word_count }}"
+                                      data-prob="{{ (s.ai_probability * 100)|round(1) }}"
+                                      onclick="inspectAIPassage('{{ s.block_id }}', '{{ s.page_num or 1 }}', '{{ s.paragraph_idx }}', '{{ s.word_count }}', '{{ (s.ai_probability * 100)|round(1) }}', this)">
+                                    {{ s.text }}
+                                </span>
+                            {% else %}
+                                <span>{{ s.text }}</span>
+                            {% endif %}
+                            &nbsp;
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted);">No sentence-level analysis available for this document.</p>
+                    {% endif %}
+                </div>
+
+                <!-- MODE 2: SIMILARITY HIGHLIGHTING (FULL DOCUMENT INLINE SPANS) -->
+                <div id="view-mode-sim" style="display: none;">
+                    {% if similarity_result and similarity_result.sources %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; padding: 10px 14px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 12px;">
+                        <strong style="color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px;">Source Legend:</strong>
+                        {% for src in similarity_result.sources %}
+                        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 9999px; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: {{ src.color.badge_bg }}; color: #FFFFFF; font-size: 10px; font-weight: 800;">{{ src.location_id }}</span>
+                            <span>{{ src.source_title[:32] }}{% if src.source_title|length > 32 %}...{% endif %}</span>
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if similarity_result and similarity_result.annotated_paragraphs %}
+                        {% for para in similarity_result.annotated_paragraphs %}
+                        <p class="sim-doc-paragraph">
+                            {% for seg in para.segments %}
+                                {% if seg.type == 'match' %}
+                                    <span class="sim-inline-match passage-item-sim"
+                                          style="--hl-light-bg: {{ seg.color.highlight_bg }}; --hl-light-text: {{ seg.color.text }}; --hl-border: {{ seg.color.border }}; --hl-dark-bg: {{ seg.color.dark_bg }}; --hl-dark-bg-hover: {{ seg.color.dark_bg_hover }}; --hl-dark-text: {{ seg.color.dark_text }};"
+                                          data-loc="{{ seg.location_id }}"
+                                          data-src="{{ seg.source_title | escape }}"
+                                          data-domain="{{ seg.source_domain | escape }}"
+                                          data-words="{{ seg.word_count }}"
+                                          onclick="inspectSimPassage('{{ seg.location_id }}', '{{ seg.source_title | escape }}', '{{ seg.source_domain | escape }}', '{{ seg.source_type | escape }}', '{{ seg.word_count }}', this)">{% if not seg.is_continuation %}<span class="sim-inline-badge">{{ seg.location_id }}</span>{% endif %}{{ seg.text }}</span>
+                                {% elif seg.type == 'excluded' %}
+                                    <span class="sim-inline-excluded" title="Excluded ({{ seg.reason }})">{{ seg.text }}</span>
+                                {% else %}
+                                    <span>{{ seg.text }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </p>
+                        {% endfor %}
+                    {% elif similarity_result and similarity_result.matched_passages %}
+                        {% for p in similarity_result.matched_passages %}
+                        <p class="sim-doc-paragraph">
+                            <span class="sim-inline-match passage-item-sim"
+                                  style="--hl-light-bg: {{ p.color.highlight_bg }}; --hl-light-text: {{ p.color.text }}; --hl-border: {{ p.color.border }}; --hl-dark-bg: {{ p.color.dark_bg }}; --hl-dark-bg-hover: {{ p.color.dark_bg_hover }}; --hl-dark-text: {{ p.color.dark_text }};"
+                                  data-loc="{{ p.location_id }}"
+                                  data-src="{{ p.source_title | escape }}"
+                                  data-domain="{{ p.source_domain | escape }}"
+                                  data-words="{{ p.word_count }}"
+                                  onclick="inspectSimPassage('{{ p.location_id }}', '{{ p.source_title | escape }}', '{{ p.source_domain | escape }}', '{{ p.source_type | escape }}', '{{ p.word_count }}', this)">
+                                <span class="sim-inline-badge">{{ p.location_id }}</span>{{ p.matched_text }}
+                            </span>
+                        </p>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center; padding: 32px;">
+                            No similarity matches found against the local reference corpus.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right: Interactive Evidence Dossier -->
+            <div class="evidence-dossier">
+                <div>
+                    <!-- Navigator Controls -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px;">
+                        <span id="nav-passage-counter" style="font-size: 13px; font-weight: 700; color: var(--text-muted);">Passage 1 of {{ (ai_result.flagged_blocks|length) if ai_result else 1 }}</span>
+                        <div style="display: flex; gap: 6px;">
+                            <button type="button" class="passage-nav-btn" onclick="prevPassage()">&larr; Prev</button>
+                            <button type="button" class="passage-nav-btn" onclick="nextPassage()">Next &rarr;</button>
+                        </div>
+                    </div>
+
+                    <!-- Selected Evidence Inspector Details -->
+                    <div id="inspector-card">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                            <span id="insp-badge" class="tl-block-marker" style="font-size: 12px; padding: 2px 8px;">Block 1</span>
+                            <strong id="insp-title" style="font-size: 15px; color: var(--text-primary);">Forensic Evidence</strong>
+                        </div>
+                        <div id="insp-details" style="display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: var(--text-secondary);">
+                            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);">
+                                <span>Signal Level:</span>
+                                <strong id="insp-score" style="color: #A78BFA;">{{ "%.1f"|format(ai_result.ai_percentage if ai_result else 0) }}%</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);">
+                                <span>Location:</span>
+                                <span id="insp-loc" style="color: var(--text-primary);">Page 1</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);">
+                                <span>Length:</span>
+                                <span id="insp-len" style="color: var(--text-primary);">Active Passage</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Attribution:</span>
+                                <span id="insp-status" class="badge" style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD;">INCLUDED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+                    💡 Click any highlighted passage in the text or use the navigation controls to jump between forensic segments.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEXTLENS FORENSIC PASSAGE CARDS (Passage Breakdown) -->
+    {% if ai_result and ai_result.flagged_blocks %}
+    <div style="margin-top: 40px; border-top: 1px solid var(--border-subtle); padding-top: 28px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+            <div>
+                <h3 style="font-size: 19px; font-weight: 800; color: var(--text-primary); margin: 0;">
+                    Forensic Textual Analysis &amp; Passage Breakdown
+                </h3>
+                <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                    {{ ai_result.total_blocks }} flagged logical passages evaluated with word-weighted contribution
+                </div>
+            </div>
+            <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-weight: 700;">
+                Coverage: 100%
+            </span>
+        </div>
+
+        <div class="forensic-cards-grid">
+            {% for b in ai_result.flagged_blocks %}
+            <div class="passage-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span class="tl-block-marker">Block {{ b.block_id }}</span>
+                    <span class="badge" style="background: rgba(139, 92, 246, 0.12); color: #C4B5FD; font-size: 11px;">
+                        {{ b.status }}
+                    </span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                    <span>Sentences: <strong>{{ b.sentences_count }}</strong></span>
+                    <span>Words: <strong>{{ b.words_count }}</strong></span>
+                </div>
+                <div style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px;">
+                    Contribution to Document Score:
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="flex: 1; height: 6px; background: var(--bg-subtle); border-radius: 3px; overflow: hidden;">
+                        <div style="width: {{ [b.ai_matched_percentage * 10, 100]|min }}%; height: 100%; background: #8B5CF6; border-radius: 3px;"></div>
+                    </div>
+                    <span style="font-size: 13px; font-weight: 800; color: #A78BFA;">{{ "%.2f"|format(b.ai_matched_percentage) }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- LOCAL CORPUS SIMILARITY SOURCE DOSSIER -->
+    {% if similarity_result and similarity_result.sources %}
+    <div style="margin-top: 40px; border-top: 1px solid var(--border-subtle); padding-top: 28px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+            <div>
+                <h3 style="font-size: 19px; font-weight: 800; color: var(--text-primary); margin: 0;">
+                    Similarity Source Analysis &amp; Reference Dossier
+                </h3>
+                <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                    {{ similarity_result.matched_sources_count }} sources matched against local authenticated research corpus
+                </div>
+            </div>
+            <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #38BDF8; font-weight: 700;">
+                Local Corpus Index
+            </span>
+        </div>
+
+        <div class="forensic-cards-grid">
+            {% for s in similarity_result.sources %}
+            <div class="passage-card" style="border-left-color: {{ s.color.badge_bg }};">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span class="tl-sim-marker" style="background: {{ s.color.badge_bg }};">Source {{ s.location_id }}</span>
+                    <span class="badge" style="background: var(--bg-subtle); font-size: 11px;">{{ s.source_type }}</span>
+                </div>
+                <strong style="font-size: 14px; color: var(--text-primary); display: block; margin-bottom: 4px; line-height: 1.4;">
+                    {{ s.source_title }}
+                </strong>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                    Origin: <code>{{ s.source_domain }}</code>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12.5px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+                    <span>Coverage: <strong>{% if s.percentage < 1 %}&lt;1%{% else %}{{ "%.0f"|format(s.percentage) }}%{% endif %}</strong></span>
+                    <span>Matched Words: <strong>{{ s.matched_words }}</strong></span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Collapsible Extracted Structured Markdown Preview -->
+    {% if markdown_preview %}
+    <details style="margin: 32px 0 16px 0; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px 22px; width: 100%;">
+        <summary style="font-weight: 700; font-size: 15px; cursor: pointer; color: var(--text-primary); user-select: none;">
+            View Extracted Structured Markdown Representation
+        </summary>
+        <pre style="margin-top: 16px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: var(--text-secondary); max-height: 380px; overflow-y: auto; background: var(--bg-surface); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">{{ markdown_preview }}</pre>
+    </details>
+    {% endif %}
+
+    <!-- Statistical Disclaimer -->
+    <div style="font-size: 13px; color: var(--text-muted); margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border-subtle); line-height: 1.6;">
+        <em>Note:</em> AI detection and similarity scores measure independent signals. AI detection evaluates statistical predictability and sentence cadence variance, whereas similarity checks compare overlapping n-gram shingles against the indexed reference corpus. Neither metric should be used in isolation as definitive proof.
+    </div>
+</div>
+
+<script>
+let currentPassageIndex = 0;
+let currentMode = 'ai';
+
+function switchViewerMode(mode) {
+    currentMode = mode;
+    const aiView = document.getElementById('view-mode-ai');
+    const simView = document.getElementById('view-mode-sim');
+    const btnAi = document.getElementById('toggle-ai-view');
+    const btnSim = document.getElementById('toggle-sim-view');
+
+    if (mode === 'ai') {
+        aiView.style.display = 'block';
+        simView.style.display = 'none';
+        btnAi.classList.add('active');
+        btnSim.classList.remove('active');
+        currentPassageIndex = 0;
+        updatePassageCounter();
+    } else {
+        aiView.style.display = 'none';
+        simView.style.display = 'block';
+        btnAi.classList.remove('active');
+        btnSim.classList.add('active');
+        currentPassageIndex = 0;
+        updatePassageCounter();
+    }
+}
+
+function inspectAIPassage(blockId, pageNum, paraIdx, words, aiScore, el) {
+    document.querySelectorAll('.tl-hl-ai, .sim-inline-match').forEach(e => e.classList.remove('active-passage', 'active-highlight'));
+    if (el) el.classList.add('active-passage');
+
+    document.getElementById('insp-badge').textContent = `Block ${blockId}`;
+    document.getElementById('insp-badge').style.background = '#8B5CF6';
+    document.getElementById('insp-title').textContent = 'AI Pattern Evidence';
+    document.getElementById('insp-score').textContent = `${aiScore}%`;
+    document.getElementById('insp-score').style.color = '#A78BFA';
+    document.getElementById('insp-loc').textContent = `Page ${pageNum}, Para ${paraIdx}`;
+    document.getElementById('insp-len').textContent = `${words} words`;
+    document.getElementById('insp-status').textContent = 'INCLUDED';
+}
+
+function inspectSimPassage(locId, sourceTitle, sourceDomain, sourceType, words, el) {
+    document.querySelectorAll('.tl-hl-sim, .sim-inline-match').forEach(e => e.classList.remove('active-passage', 'active-highlight'));
+    if (el) el.classList.add('active-highlight');
+
+    document.getElementById('insp-badge').textContent = `Source ${locId}`;
+    document.getElementById('insp-badge').style.background = '#06B6D4';
+    document.getElementById('insp-title').textContent = sourceTitle || 'Matched Source';
+    document.getElementById('insp-score').textContent = `${words} words`;
+    document.getElementById('insp-score').style.color = '#38BDF8';
+    document.getElementById('insp-loc').textContent = sourceDomain || 'Local Corpus';
+    document.getElementById('insp-len').textContent = sourceType || 'Publication';
+    document.getElementById('insp-status').textContent = 'MATCHED';
+}
+
+function updatePassageCounter() {
+    const selector = currentMode === 'ai' ? '.passage-item-ai' : '.passage-item-sim';
+    const items = document.querySelectorAll(selector);
+    const counter = document.getElementById('nav-passage-counter');
+    if (items.length > 0) {
+        counter.textContent = `Passage ${currentPassageIndex + 1} of ${items.length}`;
+    } else {
+        counter.textContent = '0 Passages';
+    }
+}
+
+function nextPassage() {
+    const selector = currentMode === 'ai' ? '.passage-item-ai' : '.passage-item-sim';
+    const items = document.querySelectorAll(selector);
+    if (items.length === 0) return;
+    currentPassageIndex = (currentPassageIndex + 1) % items.length;
+    items[currentPassageIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    items[currentPassageIndex].click();
+    updatePassageCounter();
+}
+
+function prevPassage() {
+    const selector = currentMode === 'ai' ? '.passage-item-ai' : '.passage-item-sim';
+    const items = document.querySelectorAll(selector);
+    if (items.length === 0) return;
+    currentPassageIndex = (currentPassageIndex - 1 + items.length) % items.length;
+    items[currentPassageIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    items[currentPassageIndex].click();
+    updatePassageCounter();
+}
+</script>
+{% endif %}
+
+{% endblock %}

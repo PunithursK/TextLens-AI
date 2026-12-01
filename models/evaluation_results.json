@@ -1,0 +1,652 @@
+{
+  "timestamp": "2026-11-24T21:44:08.427780",
+  "train_samples": 80000,
+  "val_samples": 10000,
+  "test_samples": 10000,
+  "models": {
+    "baseline": {
+      "model_name": "Baseline 1: Legacy TF-IDF (5K)",
+      "test_samples": 10000,
+      "threshold": 0.5,
+      "accuracy": 0.5178,
+      "precision_macro": 0.5383,
+      "recall_macro": 0.5178,
+      "f1_macro": 0.4434,
+      "precision_weighted": 0.5383,
+      "recall_weighted": 0.5178,
+      "f1_weighted": 0.4434,
+      "roc_auc": 0.5216,
+      "pr_auc": 0.5323,
+      "false_positive_rate": 0.1166,
+      "false_negative_rate": 0.8478,
+      "confusion_matrix": {
+        "true_human_pred_human": 4417,
+        "true_human_pred_ai": 583,
+        "true_ai_pred_human": 4239,
+        "true_ai_pred_ai": 761
+      },
+      "brier_score": 0.3013,
+      "expected_calibration_error": 0.165,
+      "uncertainty_metrics": null,
+      "genre_breakdown": {
+        "blogs": {
+          "samples": 655,
+          "accuracy": 0.6,
+          "f1": 0.5176,
+          "roc_auc": 0.5673
+        },
+        "natural-questions": {
+          "samples": 699,
+          "accuracy": 0.598,
+          "f1": 0.5331,
+          "roc_auc": 0.5152
+        },
+        "nyt-articles": {
+          "samples": 250,
+          "accuracy": 0.392,
+          "f1": 0.5632,
+          "roc_auc": null
+        },
+        "nyt-comments": {
+          "samples": 4839,
+          "accuracy": 0.6406,
+          "f1": 0.5869,
+          "roc_auc": 0.5084
+        },
+        "raid": {
+          "samples": 66,
+          "accuracy": 1.0,
+          "f1": 1.0,
+          "roc_auc": null
+        },
+        "reddit": {
+          "samples": 1447,
+          "accuracy": 0.3677,
+          "f1": 0.2772,
+          "roc_auc": 0.485
+        },
+        "tweets": {
+          "samples": 1258,
+          "accuracy": 0.0278,
+          "f1": 0.0541,
+          "roc_auc": null
+        },
+        "xsum": {
+          "samples": 786,
+          "accuracy": 0.6819,
+          "f1": 0.6701,
+          "roc_auc": 0.6559
+        }
+      },
+      "source_breakdown": {
+        "Falcon3-3B-Instruct": {
+          "samples": 308,
+          "accuracy": 0.2468
+        },
+        "Falcon3-7B-Instruct": {
+          "samples": 519,
+          "accuracy": 0.2697
+        },
+        "Llama-3.1-8B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.392
+        },
+        "Llama-3.2-3B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.072
+        },
+        "Meta-Llama-3.1-70B-Instruct-AWQ-INT4": {
+          "samples": 274,
+          "accuracy": 0.1642
+        },
+        "Meta-Llama-3.3-70B-Instruct-AWQ-INT4": {
+          "samples": 257,
+          "accuracy": 0.0117
+        },
+        "Ministral-8B-Instruct-2410": {
+          "samples": 284,
+          "accuracy": 0.1514
+        },
+        "Mistral-Nemo-Instruct-2407": {
+          "samples": 252,
+          "accuracy": 0.119
+        },
+        "Phi-3-mini-128k-instruct": {
+          "samples": 250,
+          "accuracy": 0.116
+        },
+        "Phi-3-small-128k-instruct": {
+          "samples": 282,
+          "accuracy": 0.1454
+        },
+        "Phi-3.5-mini-instruct": {
+          "samples": 275,
+          "accuracy": 0.2
+        },
+        "Qwen2.5-14B-Instruct": {
+          "samples": 506,
+          "accuracy": 0.087
+        },
+        "Qwen2.5-7B-Instruct": {
+          "samples": 253,
+          "accuracy": 0.1225
+        },
+        "gpt-4.1-nano-2025-04-14": {
+          "samples": 506,
+          "accuracy": 0.0415
+        },
+        "human": {
+          "samples": 5000,
+          "accuracy": 0.8834
+        },
+        "phi-4": {
+          "samples": 534,
+          "accuracy": 0.1629
+        }
+      },
+      "length_breakdown": {
+        "short (<50 words)": {
+          "samples": 5257,
+          "accuracy": 0.4383,
+          "f1": 0.3142,
+          "roc_auc": 0.4446
+        },
+        "medium (50-150 words)": {
+          "samples": 3182,
+          "accuracy": 0.5855,
+          "f1": 0.5438,
+          "roc_auc": 0.553
+        },
+        "long (>150 words)": {
+          "samples": 1561,
+          "accuracy": 0.6477,
+          "f1": 0.6296,
+          "roc_auc": 0.6321
+        }
+      }
+    },
+    "upgraded_v1": {
+      "model_name": "TextLens Upgraded V1 (25K Features)",
+      "test_samples": 10000,
+      "accuracy": 0.8869,
+      "precision_macro": 0.887,
+      "recall_macro": 0.8869,
+      "f1_macro": 0.8869,
+      "precision_weighted": 0.887,
+      "recall_weighted": 0.8869,
+      "f1_weighted": 0.8869,
+      "roc_auc": 0.955,
+      "confusion_matrix": {
+        "true_human_pred_human": 4388,
+        "true_human_pred_ai": 612,
+        "true_ai_pred_human": 519,
+        "true_ai_pred_ai": 4481
+      },
+      "genre_breakdown": {
+        "blogs": {
+          "samples": 655,
+          "accuracy": 0.7435,
+          "f1": 0.7409
+        },
+        "natural-questions": {
+          "samples": 699,
+          "accuracy": 0.7339,
+          "f1": 0.7329
+        },
+        "nyt-comments": {
+          "samples": 4839,
+          "accuracy": 0.9173,
+          "f1": 0.9175
+        },
+        "reddit": {
+          "samples": 1447,
+          "accuracy": 0.8238,
+          "f1": 0.8227
+        },
+        "xsum": {
+          "samples": 786,
+          "accuracy": 0.9644,
+          "f1": 0.9646
+        }
+      },
+      "source_breakdown": {
+        "Falcon3-3B-Instruct": {
+          "samples": 308,
+          "accuracy": 0.9481
+        },
+        "Falcon3-7B-Instruct": {
+          "samples": 519,
+          "accuracy": 0.9769
+        },
+        "Llama-3.1-8B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.924
+        },
+        "Llama-3.2-3B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.924
+        },
+        "Meta-Llama-3.1-70B-Instruct-AWQ-INT4": {
+          "samples": 274,
+          "accuracy": 0.8759
+        },
+        "Meta-Llama-3.3-70B-Instruct-AWQ-INT4": {
+          "samples": 257,
+          "accuracy": 0.9611
+        },
+        "Ministral-8B-Instruct-2410": {
+          "samples": 284,
+          "accuracy": 0.7042
+        },
+        "Mistral-Nemo-Instruct-2407": {
+          "samples": 252,
+          "accuracy": 0.8016
+        },
+        "Phi-3-mini-128k-instruct": {
+          "samples": 250,
+          "accuracy": 0.612
+        },
+        "Phi-3-small-128k-instruct": {
+          "samples": 282,
+          "accuracy": 0.9255
+        },
+        "Phi-3.5-mini-instruct": {
+          "samples": 275,
+          "accuracy": 0.9927
+        },
+        "Qwen2.5-14B-Instruct": {
+          "samples": 506,
+          "accuracy": 0.9407
+        },
+        "Qwen2.5-7B-Instruct": {
+          "samples": 253,
+          "accuracy": 0.8617
+        },
+        "gpt-4.1-nano-2025-04-14": {
+          "samples": 506,
+          "accuracy": 0.8933
+        },
+        "human": {
+          "samples": 5000,
+          "accuracy": 0.8776
+        },
+        "phi-4": {
+          "samples": 534,
+          "accuracy": 0.9326
+        }
+      }
+    },
+    "upgraded": {
+      "model_name": "Baseline 2: Upgraded TF-IDF V2 (35K)",
+      "test_samples": 10000,
+      "threshold": 0.5,
+      "accuracy": 0.8974,
+      "precision_macro": 0.8974,
+      "recall_macro": 0.8974,
+      "f1_macro": 0.8974,
+      "precision_weighted": 0.8974,
+      "recall_weighted": 0.8974,
+      "f1_weighted": 0.8974,
+      "roc_auc": 0.9663,
+      "pr_auc": 0.969,
+      "false_positive_rate": 0.0998,
+      "false_negative_rate": 0.1054,
+      "confusion_matrix": {
+        "true_human_pred_human": 4501,
+        "true_human_pred_ai": 499,
+        "true_ai_pred_human": 527,
+        "true_ai_pred_ai": 4473
+      },
+      "brier_score": 0.0727,
+      "expected_calibration_error": 0.0065,
+      "uncertainty_metrics": null,
+      "genre_breakdown": {
+        "blogs": {
+          "samples": 655,
+          "accuracy": 0.913,
+          "f1": 0.9134,
+          "roc_auc": 0.9835
+        },
+        "natural-questions": {
+          "samples": 699,
+          "accuracy": 0.6581,
+          "f1": 0.6549,
+          "roc_auc": 0.6934
+        },
+        "nyt-articles": {
+          "samples": 250,
+          "accuracy": 0.996,
+          "f1": 0.998,
+          "roc_auc": null
+        },
+        "nyt-comments": {
+          "samples": 4839,
+          "accuracy": 0.9281,
+          "f1": 0.9282,
+          "roc_auc": 0.9757
+        },
+        "raid": {
+          "samples": 66,
+          "accuracy": 1.0,
+          "f1": 1.0,
+          "roc_auc": null
+        },
+        "reddit": {
+          "samples": 1447,
+          "accuracy": 0.8017,
+          "f1": 0.8005,
+          "roc_auc": 0.8672
+        },
+        "tweets": {
+          "samples": 1258,
+          "accuracy": 0.9277,
+          "f1": 0.9625,
+          "roc_auc": null
+        },
+        "xsum": {
+          "samples": 786,
+          "accuracy": 0.9962,
+          "f1": 0.9962,
+          "roc_auc": 1.0
+        }
+      },
+      "source_breakdown": {
+        "Falcon3-3B-Instruct": {
+          "samples": 308,
+          "accuracy": 0.9318
+        },
+        "Falcon3-7B-Instruct": {
+          "samples": 519,
+          "accuracy": 0.9788
+        },
+        "Llama-3.1-8B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.996
+        },
+        "Llama-3.2-3B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.908
+        },
+        "Meta-Llama-3.1-70B-Instruct-AWQ-INT4": {
+          "samples": 274,
+          "accuracy": 0.9124
+        },
+        "Meta-Llama-3.3-70B-Instruct-AWQ-INT4": {
+          "samples": 257,
+          "accuracy": 0.9611
+        },
+        "Ministral-8B-Instruct-2410": {
+          "samples": 284,
+          "accuracy": 0.7077
+        },
+        "Mistral-Nemo-Instruct-2407": {
+          "samples": 252,
+          "accuracy": 0.7738
+        },
+        "Phi-3-mini-128k-instruct": {
+          "samples": 250,
+          "accuracy": 0.484
+        },
+        "Phi-3-small-128k-instruct": {
+          "samples": 282,
+          "accuracy": 0.9645
+        },
+        "Phi-3.5-mini-instruct": {
+          "samples": 275,
+          "accuracy": 1.0
+        },
+        "Qwen2.5-14B-Instruct": {
+          "samples": 506,
+          "accuracy": 0.9407
+        },
+        "Qwen2.5-7B-Instruct": {
+          "samples": 253,
+          "accuracy": 0.8735
+        },
+        "gpt-4.1-nano-2025-04-14": {
+          "samples": 506,
+          "accuracy": 0.8735
+        },
+        "human": {
+          "samples": 5000,
+          "accuracy": 0.9002
+        },
+        "phi-4": {
+          "samples": 534,
+          "accuracy": 0.9401
+        }
+      },
+      "length_breakdown": {
+        "short (<50 words)": {
+          "samples": 5257,
+          "accuracy": 0.8482,
+          "f1": 0.8482,
+          "roc_auc": 0.9307
+        },
+        "medium (50-150 words)": {
+          "samples": 3182,
+          "accuracy": 0.9412,
+          "f1": 0.9412,
+          "roc_auc": 0.9851
+        },
+        "long (>150 words)": {
+          "samples": 1561,
+          "accuracy": 0.9737,
+          "f1": 0.9737,
+          "roc_auc": 0.9967
+        }
+      }
+    },
+    "ensemble": {
+      "model_name": "Multi-Layer Ensemble V3 (74 Features)",
+      "test_samples": 10000,
+      "threshold": 0.5,
+      "accuracy": 0.9093,
+      "precision_macro": 0.9093,
+      "recall_macro": 0.9093,
+      "f1_macro": 0.9093,
+      "precision_weighted": 0.9093,
+      "recall_weighted": 0.9093,
+      "f1_weighted": 0.9093,
+      "roc_auc": 0.97,
+      "pr_auc": 0.9721,
+      "false_positive_rate": 0.088,
+      "false_negative_rate": 0.0934,
+      "confusion_matrix": {
+        "true_human_pred_human": 4560,
+        "true_human_pred_ai": 440,
+        "true_ai_pred_human": 467,
+        "true_ai_pred_ai": 4533
+      },
+      "brier_score": 0.0685,
+      "expected_calibration_error": 0.0237,
+      "uncertainty_metrics": {
+        "threshold_human": 0.39,
+        "threshold_ai": 0.78,
+        "human_decisions": 4865,
+        "human_ratio": 0.4865,
+        "human_precision": 0.9184,
+        "ai_decisions": 4519,
+        "ai_ratio": 0.4519,
+        "ai_precision": 0.9458,
+        "uncertain_count": 616,
+        "uncertain_ratio": 0.0616,
+        "confident_fpr_on_human": 0.049
+      },
+      "genre_breakdown": {
+        "blogs": {
+          "samples": 655,
+          "accuracy": 0.9237,
+          "f1": 0.924,
+          "roc_auc": 0.9868
+        },
+        "natural-questions": {
+          "samples": 699,
+          "accuracy": 0.7082,
+          "f1": 0.7056,
+          "roc_auc": 0.746
+        },
+        "nyt-articles": {
+          "samples": 250,
+          "accuracy": 0.996,
+          "f1": 0.998,
+          "roc_auc": null
+        },
+        "nyt-comments": {
+          "samples": 4839,
+          "accuracy": 0.9326,
+          "f1": 0.9327,
+          "roc_auc": 0.9756
+        },
+        "raid": {
+          "samples": 66,
+          "accuracy": 1.0,
+          "f1": 1.0,
+          "roc_auc": null
+        },
+        "reddit": {
+          "samples": 1447,
+          "accuracy": 0.8314,
+          "f1": 0.8307,
+          "roc_auc": 0.8922
+        },
+        "tweets": {
+          "samples": 1258,
+          "accuracy": 0.938,
+          "f1": 0.968,
+          "roc_auc": null
+        },
+        "xsum": {
+          "samples": 786,
+          "accuracy": 0.9949,
+          "f1": 0.9949,
+          "roc_auc": 1.0
+        }
+      },
+      "source_breakdown": {
+        "Falcon3-3B-Instruct": {
+          "samples": 308,
+          "accuracy": 0.9416
+        },
+        "Falcon3-7B-Instruct": {
+          "samples": 519,
+          "accuracy": 0.9865
+        },
+        "Llama-3.1-8B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.996
+        },
+        "Llama-3.2-3B-Instruct": {
+          "samples": 250,
+          "accuracy": 0.928
+        },
+        "Meta-Llama-3.1-70B-Instruct-AWQ-INT4": {
+          "samples": 274,
+          "accuracy": 0.9234
+        },
+        "Meta-Llama-3.3-70B-Instruct-AWQ-INT4": {
+          "samples": 257,
+          "accuracy": 0.965
+        },
+        "Ministral-8B-Instruct-2410": {
+          "samples": 284,
+          "accuracy": 0.7218
+        },
+        "Mistral-Nemo-Instruct-2407": {
+          "samples": 252,
+          "accuracy": 0.7897
+        },
+        "Phi-3-mini-128k-instruct": {
+          "samples": 250,
+          "accuracy": 0.556
+        },
+        "Phi-3-small-128k-instruct": {
+          "samples": 282,
+          "accuracy": 0.9752
+        },
+        "Phi-3.5-mini-instruct": {
+          "samples": 275,
+          "accuracy": 1.0
+        },
+        "Qwen2.5-14B-Instruct": {
+          "samples": 506,
+          "accuracy": 0.9427
+        },
+        "Qwen2.5-7B-Instruct": {
+          "samples": 253,
+          "accuracy": 0.8775
+        },
+        "gpt-4.1-nano-2025-04-14": {
+          "samples": 506,
+          "accuracy": 0.8814
+        },
+        "human": {
+          "samples": 5000,
+          "accuracy": 0.912
+        },
+        "phi-4": {
+          "samples": 534,
+          "accuracy": 0.9569
+        }
+      },
+      "length_breakdown": {
+        "short (<50 words)": {
+          "samples": 5257,
+          "accuracy": 0.8655,
+          "f1": 0.8656,
+          "roc_auc": 0.9398
+        },
+        "medium (50-150 words)": {
+          "samples": 3182,
+          "accuracy": 0.9463,
+          "f1": 0.9462,
+          "roc_auc": 0.9858
+        },
+        "long (>150 words)": {
+          "samples": 1561,
+          "accuracy": 0.9814,
+          "f1": 0.9814,
+          "roc_auc": 0.9971
+        }
+      }
+    }
+  },
+  "ensemble_train_samples": 39999,
+  "comparative_summary": {
+    "accuracy": {
+      "baseline": 0.5178,
+      "upgraded_v2": 0.8974,
+      "ensemble_v3": 0.9093,
+      "gain_v3_vs_baseline": 0.3915,
+      "gain_v3_vs_upgraded_v2": 0.0119
+    },
+    "f1_weighted": {
+      "baseline": 0.4434,
+      "upgraded_v2": 0.8974,
+      "ensemble_v3": 0.9093,
+      "gain_v3_vs_baseline": 0.4659,
+      "gain_v3_vs_upgraded_v2": 0.0119
+    },
+    "roc_auc": {
+      "baseline": 0.5216,
+      "upgraded_v2": 0.9663,
+      "ensemble_v3": 0.97
+    },
+    "false_positive_rate": {
+      "baseline": 0.1166,
+      "upgraded_v2": 0.0998,
+      "ensemble_v3": 0.088,
+      "ensemble_v3_confident": 0.049
+    },
+    "brier_score": {
+      "baseline": 0.3013,
+      "upgraded_v2": 0.0727,
+      "ensemble_v3": 0.0685
+    },
+    "expected_calibration_error": {
+      "baseline": 0.165,
+      "upgraded_v2": 0.0065,
+      "ensemble_v3": 0.0237
+    }
+  }
+}

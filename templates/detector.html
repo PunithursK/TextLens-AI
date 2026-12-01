@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Text Detector — TextLens{% endblock %}
+
+{% block content %}
+<!-- Text Detector Input Workspace -->
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <span class="page-header-logo-wrap">
+                <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="page-header-logo-img">
+            </span>
+            <div>
+                <h1 class="card-title" style="font-size: 24px; margin: 0;">
+                    Real-Time Text Detector
+                </h1>
+                <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
+                    Multi-Layer V3 Ensemble &bull; Sentence-Boundary Analysis
+                </div>
+            </div>
+        </div>
+        <span class="badge badge-coral">Instant Inference</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('detector') }}" id="text-detector-form">
+        <div style="margin-bottom: 20px;">
+            <textarea 
+                id="text-input-editor" 
+                name="text" 
+                class="text-editor-box" 
+                placeholder="Paste or enter text passages, essays, articles, or transcripts here to analyze with sentence-boundary precision..."
+                required
+            >{{ input_text }}</textarea>
+            
+            <div class="editor-action-bar">
+                <div style="display: flex; gap: 16px; align-items: center; font-size: 14px;">
+                    <span>Words: <strong id="word-count-display" style="color: var(--text-primary); font-weight: 700;">0</strong></span>
+                    <span style="color: var(--border-strong);">|</span>
+                    <span>Characters: <strong id="char-count-display" style="color: var(--text-primary); font-weight: 700;">0</strong></span>
+                    <span style="color: var(--border-strong);">|</span>
+                    <span>Sentences: <strong id="sentence-count-display" style="color: var(--text-primary); font-weight: 700;">0</strong></span>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" id="paste-text-btn" class="btn btn-secondary" style="padding: 9px 18px; font-size: 13px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                        Paste from Clipboard
+                    </button>
+                    <button type="button" id="clear-text-btn" class="btn btn-secondary" style="padding: 9px 18px; font-size: 13px;">
+                        Clear Input
+                    </button>
+                    <button type="submit" id="analyze-text-btn" class="btn btn-primary" style="padding: 9px 26px; font-size: 14px;">
+                        Analyze Text &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if result %}
+<!-- Detection Results Card -->
+<div class="card">
+    <div class="card-header" style="flex-wrap: wrap; gap: 14px;">
+        <div>
+            <h2 class="card-title" style="font-size: 22px;">Analysis Results &amp; Forensic Assessment</h2>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                Analysis ID: <code>{{ result.metadata.analysis_id }}</code> &bull; Evaluated locally with calibrated sigmoid probabilities
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Export:</span>
+            <a href="{{ url_for('export_pdf', analysis_id=result.metadata.analysis_id) }}" class="btn btn-primary" style="padding: 8px 18px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download PDF
+            </a>
+            <a href="{{ url_for('export_markdown', analysis_id=result.metadata.analysis_id) }}" class="btn btn-secondary" style="padding: 8px 18px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                Download Markdown
+            </a>
+        </div>
+    </div>
+
+    <!-- Overview Badges & Figures -->
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding: 24px; background: var(--bg-subtle); border-radius: var(--radius-md); margin-bottom: 24px; border: 1px solid var(--border-subtle); width: 100%;">
+        <div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">Overall Classification</div>
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                {% if result.overall_prediction == 'AI-WRITTEN' %}
+                    <span class="badge badge-ai" style="font-size: 16px; padding: 8px 22px;">AI-WRITTEN</span>
+                {% elif result.overall_prediction == 'HUMAN-WRITTEN' %}
+                    <span class="badge badge-human" style="font-size: 16px; padding: 8px 22px;">HUMAN-WRITTEN</span>
+                {% else %}
+                    <span class="badge badge-uncertain" style="font-size: 16px; padding: 8px 22px;">UNCERTAIN</span>
+                {% endif %}
+                <span style="font-size: 20px; font-weight: 800; color: var(--text-primary);">{{ result.confidence }}% Calibrated Confidence</span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 28px; align-items: center; flex-wrap: wrap; text-align: right;">
+            <div>
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Analyzed Words</div>
+                <div style="font-size: 24px; font-weight: 800; color: var(--text-primary);">{{ "{:,}".format(result.total_words) }}</div>
+            </div>
+            <div>
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Passages</div>
+                <div style="font-size: 24px; font-weight: 800; color: var(--text-primary);">{{ result.total_passages }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tri-Color Confidence Distribution Meter Bar -->
+    <div class="meter-container">
+        <div class="meter-legend">
+            <span style="color: var(--status-ai); font-weight: 700;">Estimated AI-Written: {{ result.ai_percentage }}%</span>
+            <span style="color: var(--status-uncertain); font-weight: 700;">Borderline / Uncertain: {{ result.uncertain_percentage }}%</span>
+            <span style="color: var(--status-human); font-weight: 700;">Estimated Human-Written: {{ result.human_percentage }}%</span>
+        </div>
+        <div class="meter-bar">
+            <div class="meter-segment meter-ai" style="width: {{ result.ai_percentage }}%;" title="AI: {{ result.ai_percentage }}%"></div>
+            <div class="meter-segment meter-uncertain" style="width: {{ result.uncertain_percentage }}%;" title="Uncertain: {{ result.uncertain_percentage }}%"></div>
+            <div class="meter-segment meter-human" style="width: {{ result.human_percentage }}%;" title="Human: {{ result.human_percentage }}%"></div>
+        </div>
+    </div>
+
+    <div style="font-size: 13px; color: var(--text-secondary); background: var(--bg-subtle); padding: 14px 18px; border-radius: var(--radius-sm); margin: 20px 0; border-left: 3px solid var(--verso-black); line-height: 1.6;">
+        <strong>Word-Weighted Aggregation:</strong> {{ result.methodology }}
+    </div>
+
+    <!-- Passage Breakdown Cards with Filter Tabs -->
+    <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <h3 style="font-size: 18px; font-weight: 700;">Sentence Passage Breakdown</h3>
+                <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">Filter individual passages by classification tier:</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary passage-filter-btn active" data-filter="all" style="padding: 6px 14px; font-size: 13px;">All ({{ result.total_passages }})</button>
+                <button type="button" class="btn btn-secondary passage-filter-btn" data-filter="ai" style="padding: 6px 14px; font-size: 13px; color: var(--status-ai);">AI Passages ({{ result.ai_passages_count }})</button>
+                <button type="button" class="btn btn-secondary passage-filter-btn" data-filter="human" style="padding: 6px 14px; font-size: 13px; color: var(--status-human);">Human Passages ({{ result.human_passages_count }})</button>
+                <button type="button" class="btn btn-secondary passage-filter-btn" data-filter="uncertain" style="padding: 6px 14px; font-size: 13px; color: var(--status-uncertain);">Uncertain ({{ result.uncertain_passages_count }})</button>
+            </div>
+        </div>
+
+        <div class="passages-list">
+            {% for p in result.all_passages %}
+            <div class="passage-card {% if p.classification == 'AI-WRITTEN' %}ai{% elif p.classification == 'HUMAN-WRITTEN' %}human{% else %}uncertain{% endif %}">
+                <div class="passage-header">
+                    <div>
+                        <strong>Passage {{ p.chunk_id }}</strong> &bull; Location: <strong>{{ p.source_ref }}</strong> ({{ p.word_count }} words)
+                    </div>
+                    <div>
+                        {% if p.classification == 'AI-WRITTEN' %}
+                            <span class="badge badge-ai">AI Probability: {{ (p.ai_probability * 100) | round(1) }}%</span>
+                        {% elif p.classification == 'HUMAN-WRITTEN' %}
+                            <span class="badge badge-human">Human Probability: {{ (p.human_probability * 100) | round(1) }}%</span>
+                        {% else %}
+                            <span class="badge badge-uncertain">Uncertain (AI: {{ (p.ai_probability * 100) | round(1) }}%)</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="passage-text">
+                    {{ p.text }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Probabilistic Limitations Notice -->
+    <div style="font-size: 13px; color: var(--text-muted); margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle); line-height: 1.6;">
+        <em>Probabilistic Notice:</em> {{ result.disclaimer }}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Live sentence counter listener
+    document.addEventListener('DOMContentLoaded', () => {
+        const editor = document.getElementById('text-input-editor');
+        const sentenceCounter = document.getElementById('sentence-count-display');
+        
+        function updateSentenceCount() {
+            if (!editor || !sentenceCounter) return;
+            const text = editor.value.trim();
+            if (text.length === 0) {
+                sentenceCounter.textContent = '0';
+                return;
+            }
+            // Match sentence terminators (. ! ?)
+            const sentences = text.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 0);
+            sentenceCounter.textContent = sentences.length.toLocaleString();
+        }
+
+        if (editor) {
+            editor.addEventListener('input', updateSentenceCount);
+            updateSentenceCount();
+            
+            const clearBtn = document.getElementById('clear-text-btn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    setTimeout(updateSentenceCount, 20);
+                });
+            }
+        }
+    });
+</script>
+{% endblock %}

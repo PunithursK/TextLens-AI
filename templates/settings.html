@@ -1,0 +1,718 @@
+{% extends "base.html" %}
+
+{% block title %}Settings &amp; Personalization — TextLens{% endblock %}
+
+{% block content %}
+<style>
+/* Settings Specific Verso Enhancements */
+.settings-header {
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.settings-title-group h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+.settings-title-group p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    max-width: 1100px;
+}
+.settings-nav {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    width: 100%;
+}
+.settings-nav-item {
+    padding: 8px 18px;
+    border-radius: var(--radius-full);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all var(--transition-fast);
+    border: 1px solid transparent;
+}
+.settings-nav-item:hover {
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+}
+.settings-nav-item.active {
+    background: var(--verso-black);
+    color: var(--verso-warm-beige);
+    border-color: var(--verso-black);
+}
+[data-theme="dark"] .settings-nav-item.active {
+    background: var(--verso-warm-beige);
+    color: var(--verso-black);
+    border-color: var(--verso-warm-beige);
+}
+.settings-section {
+    display: none;
+}
+.settings-section.active {
+    display: block;
+    animation: fadeInSection 0.2s ease-in-out;
+}
+@keyframes fadeInSection {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.setting-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-top: 1px solid var(--border-subtle);
+    gap: 20px;
+}
+.setting-item-row:first-of-type {
+    border-top: none;
+    padding-top: 0;
+}
+.setting-label-col {
+    flex: 1;
+}
+.setting-label-col .setting-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+.setting-label-col .setting-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+.custom-toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+}
+.custom-toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: var(--border-strong);
+    transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 34px;
+}
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #FFFFFF;
+    transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+input:checked + .toggle-slider {
+    background-color: var(--brand-navy);
+}
+[data-theme="dark"] input:checked + .toggle-slider {
+    background-color: var(--verso-warm-beige);
+}
+[data-theme="dark"] input:checked + .toggle-slider:before {
+    background-color: var(--verso-black);
+}
+input:checked + .toggle-slider:before {
+    transform: translateX(20px);
+}
+.settings-actions-bar {
+    position: sticky;
+    bottom: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-lg);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    z-index: 20;
+    width: 100%;
+}
+</style>
+
+<form id="settings-form" method="POST" action="{{ url_for('settings') }}">
+    <div class="settings-header">
+        <div class="settings-title-group" style="display: flex; align-items: center; gap: 16px;">
+            <span class="page-header-logo-wrap">
+                <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="page-header-logo-img">
+            </span>
+            <div>
+                <h1 style="margin: 0;">Settings &amp; Personalization</h1>
+                <p style="margin-top: 6px; margin-bottom: 0;">
+                    Configure interface styling, analysis thresholds, storage retention, and export preferences.
+                </p>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="save-all-settings-btn" style="padding: 10px 22px; font-size: 14px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            Save Preferences
+        </button>
+    </div>
+
+    <!-- 7 Settings Navigation Tabs -->
+    <div class="settings-nav" role="tablist">
+        <a href="#appearance" class="settings-nav-item active" data-section="appearance" role="tab" aria-selected="true">1. Appearance &amp; Theme</a>
+        <a href="#analysis" class="settings-nav-item" data-section="analysis" role="tab" aria-selected="false">2. Analysis Preferences</a>
+        <a href="#privacy" class="settings-nav-item" data-section="privacy" role="tab" aria-selected="false">3. Privacy &amp; Local Data</a>
+        <a href="#notifications" class="settings-nav-item" data-section="notifications" role="tab" aria-selected="false">4. Notifications</a>
+        <a href="#reports" class="settings-nav-item" data-section="reports" role="tab" aria-selected="false">5. Reports &amp; Export</a>
+        <a href="#accessibility" class="settings-nav-item" data-section="accessibility" role="tab" aria-selected="false">6. Accessibility</a>
+        <a href="#about" class="settings-nav-item" data-section="about" role="tab" aria-selected="false">7. About TextLens</a>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECTION 1: Appearance & Theme                                 -->
+    <!-- ============================================================= -->
+    <div id="section-appearance" class="settings-section active" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    Appearance &amp; Theme
+                </h3>
+                <span class="badge badge-neutral">Workspace Styling</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 24px;">
+                <div class="form-group">
+                    <label for="setting-theme" class="form-label">Interface Theme Mode</label>
+                    <select id="setting-theme" name="theme" class="form-select">
+                        <option value="dark">Dark Theme (Obsidian Default)</option>
+                        <option value="light">Light Theme (Crisp Daylight)</option>
+                        <option value="system">Match System Preference</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Switch between dark obsidian styling and crisp daylight reading mode.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="setting-font-size" class="form-label">Typography Scaling</label>
+                    <select id="setting-font-size" name="font_size" class="form-select">
+                        <option value="standard">Standard (16px Base Font)</option>
+                        <option value="large">Large (18px Base Font)</option>
+                        <option value="xlarge">Extra Large (20px Base Font)</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Scales reading, editing, and forensic table typography.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="setting-layout" class="form-label">Workspace Layout Density</label>
+                    <select id="setting-layout" name="layout_density" class="form-select">
+                        <option value="comfortable">Comfortable (Spacious &amp; Editorial)</option>
+                        <option value="compact">Compact (High Information Density)</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Adjusts padding, margins, and card spacing across all forensic views.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Preview Card -->
+            <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px 22px;">
+                <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px;">
+                    Live Theme Preview
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <strong style="color: var(--text-primary); font-size: 15px;">Dribbble Verso Editorial Palette</strong>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
+                            Obsidian (#010101), Warm Beige (#E0D8C8), Forest Green (#1E7B5C), Crimson (#C53030).
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <span class="badge badge-human">Human 90.0%</span>
+                        <span class="badge badge-uncertain">Uncertain 50.0%</span>
+                        <span class="badge badge-ai">AI 89.5%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECTION 2: Analysis Preferences                               -->
+    <!-- ============================================================= -->
+    <div id="section-analysis" class="settings-section" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    Analysis &amp; Forensic Sensitivity Preferences
+                </h3>
+                <span class="badge badge-neutral">Calibrated Engine</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 24px;">
+                <!-- Sensitivity Threshold -->
+                <div class="form-group">
+                    <label for="setting-sensitivity" class="form-label">Classification Sensitivity Threshold</label>
+                    <select id="setting-sensitivity" name="sensitivity_threshold" class="form-select">
+                        <option value="standard" selected>Standard (Recommended: AI &gt; 60%, Human &lt; 40%)</option>
+                        <option value="strict">Strict / Forensic (AI &gt; 50% flags subtle synthetic phrasing)</option>
+                        <option value="lenient">Lenient (AI &gt; 75% flags only high-confidence AI text)</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Controls probability classification boundaries for passage evaluation.
+                    </span>
+                </div>
+
+                <!-- Passage Chunk Size -->
+                <div class="form-group">
+                    <label for="setting-passage-size" class="form-label">Passage Segmentation Granularity</label>
+                    <select id="setting-passage-size" name="passage_chunk_size" class="form-select">
+                        <option value="standard" selected>Standard / Adaptive (100–180 words, optimal context)</option>
+                        <option value="compact">Fine-Grained (50–100 words, detects mixed authorship)</option>
+                        <option value="broad">Broad / Paragraph-Level (200–350 words, holistic evaluation)</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Sets sentence-boundary chunking length for multi-page documents.
+                    </span>
+                </div>
+
+                <!-- Highlighting Style -->
+                <div class="form-group">
+                    <label for="setting-passage-highlighting" class="form-label">Passage Visual Highlighting Style</label>
+                    <select id="setting-passage-highlighting" name="highlighting_style" class="form-select">
+                        <option value="all">Highlight All Categories (AI, Human, Uncertain)</option>
+                        <option value="ai-only">Highlight AI-Generated Passages Only</option>
+                        <option value="subtle">Minimal Subtle Left Border Accent Only</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Visual card styling in text detector and document results.
+                    </span>
+                </div>
+
+                <!-- Default Doc View -->
+                <div class="form-group">
+                    <label for="setting-default-doc-view" class="form-label">Document Analyzer Default View</label>
+                    <select id="setting-default-doc-view" name="default_doc_view" class="form-select">
+                        <option value="detailed">Detailed Passages &amp; Markdown Preview</option>
+                        <option value="summary">Executive Summary First</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Default tab view when inspecting document extraction results.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Toggles List -->
+            <div>
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Display Uncertain &amp; Borderline Passages</div>
+                        <div class="setting-desc">Highlight passages in the 40%–60% probability band where syntactical cues are ambiguous.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-show-uncertain" name="show_uncertain" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Display Word-Weighted Mathematical Explanations</div>
+                        <div class="setting-desc">Show explicit formulas and word-contribution callouts explaining composite document percentages.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-show-explanations" name="show_explanations" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECTION 3: Privacy & Local Data Management                    -->
+    <!-- ============================================================= -->
+    <div id="section-privacy" class="settings-section" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    Data Storage &amp; History Retention
+                </h3>
+                <span class="badge badge-human">Workspace Database</span>
+            </div>
+
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 24px;">
+                Analysis submissions, extracted summaries, and exported PDF reports are stored in the application workspace database (<code>database/textlens.db</code>) and export directory so you can revisit or remove records whenever needed.
+            </p>
+
+            <div class="stats-grid" style="margin-bottom: 24px;">
+                <div class="stat-box">
+                    <div class="stat-box-label">History Database</div>
+                    <div class="stat-box-value" style="font-size: 24px;">SQLite</div>
+                    <div class="stat-box-sub" id="settings-db-records">{{ stats.total_analyses }} historical analyses</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Retention Control</div>
+                    <div class="stat-box-value" style="font-size: 24px;">User Managed</div>
+                    <div class="stat-box-sub">Retained until deleted or cleared</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">PDF Export Directory</div>
+                    <div class="stat-box-value" style="font-size: 24px; color: var(--status-human);">Auto-Cleaned</div>
+                    <div class="stat-box-sub">Cleared automatically when history is purged</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--border-subtle); padding-top: 24px; align-items: center;">
+                <a href="{{ url_for('export_history_json') }}" class="btn btn-secondary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Export History (JSON)
+                </a>
+                <button type="button" class="btn btn-danger clear-history-action" id="clear-history-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Clear Entire Analysis History
+                </button>
+                <span style="font-size: 13px; color: var(--text-muted); margin-left: 8px;">
+                    Permanently purges SQLite audit records and generated report artifacts.
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECTION 4: Notification Preferences                           -->
+    <!-- ============================================================= -->
+    <div id="section-notifications" class="settings-section" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    Notification &amp; Alert Preferences
+                </h3>
+                <span class="badge badge-neutral">User Alerts</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 24px;">
+                <div class="form-group">
+                    <label for="setting-toast-duration" class="form-label">Toast Display Duration</label>
+                    <select id="setting-toast-duration" name="toast_duration" class="form-select">
+                        <option value="2000">Fast (2.0 seconds)</option>
+                        <option value="3500" selected>Standard (3.5 seconds)</option>
+                        <option value="5000">Extended (5.0 seconds)</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Controls how long status toasts remain visible on screen.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Audio Chimes &amp; Alerts</label>
+                    <div style="display: flex; gap: 12px; align-items: center; margin-top: 8px;">
+                        <button type="button" class="btn btn-secondary" id="test-audio-chime-btn" style="padding: 9px 18px; font-size: 13px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            Test Audio Tone
+                        </button>
+                        <span style="font-size: 13px; color: var(--text-muted);">Synthesized local Web Audio tone</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggles List -->
+            <div>
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Analysis Completion Alerts</div>
+                        <div class="setting-desc">Display toast alert when direct text or multi-page document forensic evaluation finishes.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-notification-complete" name="notification_complete" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Audible Completion Chime</div>
+                        <div class="setting-desc">Play a subtle harmonic audio chime when document forensic analysis completes.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-audio-alerts" name="audio_alerts">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Report Download Confirmations</div>
+                        <div class="setting-desc">Show confirmation toast on successful Adobe PDF or Markdown forensic report generation.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-notification-report" name="notification_report" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Format Rejection Warnings</div>
+                        <div class="setting-desc">Display clear alert toasts when unsupported or spoofed non-PDF/DOCX files are dropped.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-notification-error" name="notification_error" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECTION 5: Report & Export Preferences                        -->
+    <!-- ============================================================= -->
+    <div id="section-reports" class="settings-section" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Report &amp; Export Options
+                </h3>
+                <span class="badge badge-neutral">Export Engine</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 24px;">
+                <div class="form-group">
+                    <label for="setting-default-report-format" class="form-label">Preferred Report Export Format</label>
+                    <select id="setting-default-report-format" name="default_report_format" class="form-select">
+                        <option value="pdf">Adobe PDF Report (.pdf)</option>
+                        <option value="markdown">Structured Markdown Document (.md)</option>
+                    </select>
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Both PDF and Markdown formats remain accessible on every export menu.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="setting-report-author" class="form-label">Default Report Examiner / Organization</label>
+                    <input type="text" id="setting-report-author" name="report_author" class="form-input" placeholder="e.g. Academic Integrity Office">
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-top: 6px;">
+                        Optional organization or reviewer name embedded in generated reports.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Toggles List -->
+            <div>
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Include Detailed Passage Breakdowns</div>
+                        <div class="setting-desc">Embed sentence-level forensic segments, page/table locations, and individual confidence ratings in reports.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-report-include-passages" name="report_include_passages" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Include Formal Probabilistic Methodology Disclaimer</div>
+                        <div class="setting-desc">Attach standard academic and legal disclosures regarding probabilistic classifier limitations.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-report-include-disclaimer" name="report_include_disclaimer" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECTION 6: Accessibility                                      -->
+    <!-- ============================================================= -->
+    <div id="section-accessibility" class="settings-section" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+                    Accessibility &amp; Assistive Features
+                </h3>
+                <span class="badge badge-neutral">WCAG 2.1 Compliant</span>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">High-Contrast Mode</div>
+                        <div class="setting-desc">Applies high-contrast borders, solid badge fills, and heightened contrast ratios for enhanced legibility.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-high-contrast" name="high_contrast">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Reduced Motion Mode</div>
+                        <div class="setting-desc">Disables non-essential CSS transitions, modal slide animations, and progressive meter fills.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-reduced-motion" name="reduced_motion">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item-row">
+                    <div class="setting-label-col">
+                        <div class="setting-title">Enhanced Keyboard Focus Rings</div>
+                        <div class="setting-desc">Displays prominent 3px focus indicators when navigating the forensic workspace via Tab key.</div>
+                    </div>
+                    <label class="custom-toggle-switch">
+                        <input type="checkbox" id="setting-focus-rings" name="focus_rings" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-subtle); padding: 18px 24px; border-radius: var(--radius-md); font-size: 14px; color: var(--text-secondary); line-height: 1.6; border-left: 4px solid var(--status-human);">
+                <strong>Accessibility Commitment:</strong> TextLens is engineered in accordance with WCAG 2.1 AA standards, featuring semantic landmarks, ARIA live regions for analysis progress, full keyboard navigation, and high-contrast color pairings.
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECTION 7: About TextLens                                     -->
+    <!-- ============================================================= -->
+    <div id="section-about" class="settings-section" role="tabpanel">
+        <div class="card">
+            <div class="card-header" style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="page-header-logo-wrap" style="padding: 4px 10px;">
+                        <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" style="height: 32px; width: auto; aspect-ratio: 601 / 353; object-fit: contain; display: block;">
+                    </span>
+                    <h3 class="card-title" style="margin: 0;">
+                        About TextLens
+                    </h3>
+                </div>
+                <span class="badge badge-coral">V3 Ensemble Release</span>
+            </div>
+
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px;">
+                <strong>TextLens</strong> is a statistical text classification and document similarity platform built for educators, editors, and researchers. Its active Multi-Layer V3 Ensemble combines 35,000 TF-IDF n-grams with 73 stylometric and perplexity-proxy features alongside local corpus shingle matching.
+            </p>
+
+            <!-- Verified System Specifications Grid -->
+            <div class="stats-grid" style="margin-bottom: 24px;">
+                <div class="stat-box">
+                    <div class="stat-box-label">Active Inference Engine</div>
+                    <div class="stat-box-value" style="font-size: 20px;">V3 Ensemble (74F)</div>
+                    <div class="stat-box-sub">TF-IDF + 5 analytical layers</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Benchmark Split</div>
+                    <div class="stat-box-value" style="font-size: 20px;">100,000</div>
+                    <div class="stat-box-sub">80K train / 10K val / 10K test</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Holdout Accuracy</div>
+                    <div class="stat-box-value" style="font-size: 20px; color: var(--status-human);">90.93%</div>
+                    <div class="stat-box-sub">0.9700 ROC-AUC on 10K test set</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Similarity Screening</div>
+                    <div class="stat-box-value" style="font-size: 20px;">Corpus Shingles</div>
+                    <div class="stat-box-sub">n=8 normalized matching (corpus/)</div>
+                </div>
+            </div>
+
+            <!-- License & Responsible Use Card -->
+            <div style="background: var(--bg-subtle); padding: 18px 24px; border-radius: var(--radius-md); font-size: 14px; color: var(--text-secondary); line-height: 1.6; border-left: 4px solid var(--brand-navy);">
+                <strong>Responsible Use Notice:</strong> AI detection models provide probabilistic statistical estimations based on vocabulary distribution and syntactical patterns. They should be used as assistive screening indicators alongside human review and contextual judgment, not as definitive proof of authorship. Distributed under the MIT Open Source License.
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Actions Bar -->
+    <div class="settings-actions-bar">
+        <div style="font-size: 13px; color: var(--text-secondary);">
+            <span id="settings-status-indicator">● Preferences are automatically saved in local browser storage</span>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button type="button" id="reset-defaults-btn" class="btn btn-secondary" style="padding: 8px 18px; font-size: 13px;">
+                Reset Defaults
+            </button>
+            <button type="submit" class="btn btn-primary" style="padding: 8px 22px; font-size: 13px;">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+// Tab Switching Controller for Settings
+function showSettingsSection(sectionId, linkEl) {
+    document.querySelectorAll('.settings-section').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+    });
+    document.querySelectorAll('.settings-nav-item').forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-selected', 'false');
+    });
+    
+    const target = document.getElementById('section-' + sectionId);
+    if (target) {
+        target.classList.add('active');
+        target.style.display = 'block';
+    }
+    if (linkEl) {
+        linkEl.classList.add('active');
+        linkEl.setAttribute('aria-selected', 'true');
+    }
+}
+
+document.querySelectorAll('.settings-nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = item.getAttribute('data-section');
+        showSettingsSection(section, item);
+        history.replaceState(null, null, '#' + section);
+    });
+});
+
+// Display active tab on page load based on URL hash
+document.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash.replace('#', '') || 'appearance';
+    const link = document.querySelector(`.settings-nav-item[data-section="${hash}"]`) || document.querySelector('.settings-nav-item');
+    showSettingsSection(hash, link);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,504 @@
+{% extends "base.html" %}
+
+{% block title %}Help &amp; Documentation Center — TextLens{% endblock %}
+
+{% block content %}
+<style>
+/* Help & FAQ Accordion Verso Styling */
+.help-hero {
+    margin-bottom: 32px;
+}
+.help-hero h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+.help-hero p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    max-width: 1100px;
+}
+.guide-step-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    position: relative;
+    transition: all var(--transition-fast);
+}
+.guide-step-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+}
+.guide-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--verso-black);
+    color: var(--verso-warm-beige);
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+[data-theme="dark"] .guide-step-num {
+    background: var(--verso-warm-beige);
+    color: var(--verso-black);
+}
+
+/* Accordion Specific Styling */
+.faq-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.accordion-item {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    overflow: hidden;
+    transition: border-color var(--transition-fast);
+}
+.accordion-item.open {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+}
+.accordion-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    transition: background-color var(--transition-fast);
+}
+.accordion-header:hover {
+    background-color: var(--bg-subtle);
+}
+.accordion-header:focus-visible {
+    outline: 2px solid var(--brand-navy);
+    outline-offset: -2px;
+}
+.accordion-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+.accordion-icon {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+.accordion-item.open .accordion-icon {
+    transform: rotate(180deg);
+    color: var(--text-primary);
+}
+.accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.accordion-item.open .accordion-content {
+    max-height: 1500px;
+}
+.accordion-inner {
+    padding: 0 24px 22px 24px;
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    border-top: 1px solid transparent;
+}
+.accordion-item.open .accordion-inner {
+    border-top-color: var(--border-subtle);
+    padding-top: 16px;
+}
+.score-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 22px;
+}
+</style>
+
+<div class="help-hero" style="display: flex; align-items: center; gap: 16px;">
+    <span class="page-header-logo-wrap">
+        <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="page-header-logo-img">
+    </span>
+    <div>
+        <h1 style="margin: 0;">Help &amp; Documentation Center</h1>
+        <p style="margin-top: 6px; margin-bottom: 0;">
+            Guide to AI content detection, document extraction, similarity matching, and score interpretation in TextLens.
+        </p>
+    </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- QUICK NAVIGATION MODULES                                      -->
+<!-- ============================================================= -->
+<div class="stats-grid" style="margin-bottom: 32px;">
+    <div class="card" style="margin-bottom: 0;">
+        <div style="font-size: 26px; margin-bottom: 12px;">✍️</div>
+        <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary);">Text Detector</h3>
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+            Paste raw text, articles, or essays for sentence-by-sentence evaluation with real-time character and word count telemetry.
+        </p>
+        <div style="margin-top: 16px;">
+            <a href="{{ url_for('detector') }}" class="btn btn-secondary" style="font-size: 13px; padding: 7px 16px;">
+                Open Text Detector &rarr;
+            </a>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div style="font-size: 26px; margin-bottom: 12px;">📄</div>
+        <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary);">Document Analyzer</h3>
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+            Upload multi-page Adobe PDF (.pdf) or Word (.docx) files to extract paragraphs and tables with word-weighted forensic scoring.
+        </p>
+        <div style="margin-top: 16px;">
+            <a href="{{ url_for('document_analyzer') }}" class="btn btn-coral" style="font-size: 13px; padding: 7px 16px;">
+                Upload Document &rarr;
+            </a>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div style="font-size: 26px; margin-bottom: 12px;">📊</div>
+        <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary);">Model Performance</h3>
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+            Review empirical evaluation metrics (90.93% V3 holdout accuracy), confusion matrix, length breakdown, and LLM generator accuracy benchmarks.
+        </p>
+        <div style="margin-top: 16px;">
+            <a href="{{ url_for('model_performance') }}" class="btn btn-secondary" style="font-size: 13px; padding: 7px 16px;">
+                View Benchmarks &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- STEP-BY-STEP USER GUIDES                                      -->
+<!-- ============================================================= -->
+<div class="card" style="margin-bottom: 32px;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            Step-by-Step User Guides
+        </h2>
+        <span class="badge badge-neutral">Workflow Walkthrough</span>
+    </div>
+
+    <!-- Guide A: Real-Time Text Detector -->
+    <div style="margin-bottom: 28px;">
+        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+            <span>A. Real-Time Text Detector Walkthrough</span>
+            <span class="badge badge-neutral" style="font-size: 11px;">Direct Prose</span>
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; width: 100%;">
+            <div class="guide-step-card">
+                <div class="guide-step-num">1</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Input or Paste Text</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Type or paste text directly into the editor. Use the <strong>Paste from Clipboard</strong> button for quick insertion.
+                </p>
+            </div>
+            <div class="guide-step-card">
+                <div class="guide-step-num">2</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Real-Time Word Counter</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Live telemetry tracks exact words and characters. Submissions with at least 50 words yield the most reliable classification.
+                </p>
+            </div>
+            <div class="guide-step-card">
+                <div class="guide-step-num">3</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Run Forensic Analysis</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Click <strong>Analyze Text</strong>. The 35,000-feature calibrated engine evaluates vocabulary distribution and n-gram cadences.
+                </p>
+            </div>
+            <div class="guide-step-card">
+                <div class="guide-step-num">4</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Inspect &amp; Export</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Examine the tri-color metric bar and individual flagged passages, or download a forensic report in PDF or Markdown format.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guide B: Document Analyzer -->
+    <div style="border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+            <span>B. Multi-Page Document Analyzer Walkthrough</span>
+            <span class="badge badge-coral" style="font-size: 11px;">PDF &amp; DOCX</span>
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; width: 100%;">
+            <div class="guide-step-card">
+                <div class="guide-step-num">1</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Select or Drop File</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Drag and drop your PDF or DOCX file (up to 35 MB) into the upload zone. Automatic MIME and magic-byte checks reject spoofed files.
+                </p>
+            </div>
+            <div class="guide-step-card">
+                <div class="guide-step-num">2</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Structural Extraction</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    TextLens extracts page-by-page text from PDFs and parses headings, body paragraphs, and structured tables from DOCX files.
+                </p>
+            </div>
+            <div class="guide-step-card">
+                <div class="guide-step-num">3</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Adaptive Chunking</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Documents are segmented along sentence boundaries into 100–180 word passages, preserving context and locating exact page numbers.
+                </p>
+            </div>
+            <div class="guide-step-card">
+                <div class="guide-step-num">4</div>
+                <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Word-Weighted Report</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Receive word-weighted AI detection and similarity reports with highlighted passages and downloadable PDF/Markdown exports.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- SCORE INTERPRETATION GUIDE                                    -->
+<!-- ============================================================= -->
+<div class="card" style="margin-bottom: 32px;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            Score Interpretation &amp; Forensic Methodology
+        </h2>
+        <span class="badge badge-human">Tri-Color Classification</span>
+    </div>
+
+    <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 24px;">
+        Unlike crude binary checkers that return a single arbitrary score, TextLens evaluates text across three statistical probability tiers, weighted by exact word counts across all passages.
+    </p>
+
+    <!-- Tri-Color Forensic Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 28px; width: 100%;">
+        <!-- AI Card -->
+        <div class="score-card" style="border-left: 4px solid var(--status-ai);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge badge-ai" style="font-size: 13px; padding: 4px 12px;">AI-WRITTEN</span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--status-ai);">&gt; 60% AI Probability</span>
+            </div>
+            <h4 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Synthetic Authorship Cues</h4>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                Characterized by low lexical burstiness, uniform transition perplexity, rigid transitional phrases (e.g. <em>"In conclusion," "It is important to remember"</em>), and repetitive syntactical symmetry.
+            </p>
+        </div>
+
+        <!-- Uncertain Card -->
+        <div class="score-card" style="border-left: 4px solid var(--status-uncertain);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge badge-uncertain" style="font-size: 13px; padding: 4px 12px;">UNCERTAIN</span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--status-uncertain);">40% – 60% Band</span>
+            </div>
+            <h4 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Ambiguous or Collaborative</h4>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                Passages exhibiting balanced features: heavily edited AI drafts, human text revised with grammar tools, short formulaic descriptions, or standardized legal and technical jargon.
+            </p>
+        </div>
+
+        <!-- Human Card -->
+        <div class="score-card" style="border-left: 4px solid var(--status-human);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge badge-human" style="font-size: 13px; padding: 4px 12px;">HUMAN-WRITTEN</span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--status-human);">&lt; 40% AI (&gt; 60% Human)</span>
+            </div>
+            <h4 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Organic Human Nuance</h4>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                Displays high lexical diversity, non-uniform sentence lengths, idiosyncratic phrasing, subjective narrative cadence, and vocabulary variations typical of human writing.
+            </p>
+        </div>
+    </div>
+
+    <!-- Mathematical Aggregation Callout -->
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px 24px;">
+        <h4 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+            Why Word-Weighted Aggregation Matters:
+        </h4>
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.65; margin: 0;">
+            Simple passage averaging would treat a 20-word introductory heading with the same statistical weight as a 600-word substantive argument. TextLens multiplies each passage's calibrated probability by its exact word count, dividing by the document's total word volume:
+        </p>
+        <div style="background: var(--bg-subtle); padding: 12px 18px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 13px; color: var(--text-primary); margin: 12px 0;">
+            Document AI % = &sum; (Passage_AI_Probability &times; Passage_Words) / Total_Document_Words
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); margin: 0;">
+            This guarantees that longer substantive sections carry proportional forensic impact, eliminating skew from short introductory or concluding remarks.
+        </p>
+    </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- INTERACTIVE FAQ ACCORDION                                     -->
+<!-- ============================================================= -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Frequently Asked Questions</h2>
+        <span class="badge badge-neutral">Interactive FAQ</span>
+    </div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px;">
+        Click any question below to expand the detailed technical explanation.
+    </p>
+
+    <div class="faq-accordion" id="faq-accordion-group">
+        <!-- FAQ Item 1 -->
+        <div class="accordion-item open">
+            <button type="button" class="accordion-header" aria-expanded="true">
+                <span class="accordion-title-wrap">
+                    <span style="color: var(--brand-navy); font-size: 14px; font-family: var(--font-mono);">01</span>
+                    <span>How does TextLens detect AI-generated text under the hood?</span>
+                </span>
+                <svg class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <p>
+                        TextLens uses an active <strong>Multi-Layer Ensemble (V3)</strong> combining a 35,000-feature sublinear TF-IDF probability model trained on 80,000 stratified passages from the <code>Majkel1337/Detect-AI</code> corpus with 73 linguistic cadence, perplexity-proxy, stylometric, and structural features calibrated on 39,999 balanced samples.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        The ensemble evaluates vocabulary predictability, sentence-length variance (burstiness), lexical diversity, and transitional patterns, outputting calibrated probabilities with an uncertain zone (0.39 to 0.78) to avoid overconfident misclassifications.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Item 2 -->
+        <div class="accordion-item">
+            <button type="button" class="accordion-header" aria-expanded="false">
+                <span class="accordion-title-wrap">
+                    <span style="color: var(--brand-navy); font-size: 14px; font-family: var(--font-mono);">02</span>
+                    <span>How are submitted documents and analysis history stored?</span>
+                </span>
+                <svg class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <p>
+                        Uploaded files are extracted for text and immediately removed from temporary upload storage after processing completes. Extracted text summaries, similarity results, and exported PDF reports are stored in the application workspace database (<code>database/textlens.db</code>) and export folder.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        You can permanently delete individual entries or clear all stored history at any time in <a href="{{ url_for('settings') }}#privacy" style="color: var(--brand-navy); font-weight: 600;">Settings</a> or on the <a href="{{ url_for('history') }}" style="color: var(--brand-navy); font-weight: 600;">Analysis History</a> page.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Item 3 -->
+        <div class="accordion-item">
+            <button type="button" class="accordion-header" aria-expanded="false">
+                <span class="accordion-title-wrap">
+                    <span style="color: var(--brand-navy); font-size: 14px; font-family: var(--font-mono);">03</span>
+                    <span>Which document file formats are supported and why are others rejected?</span>
+                </span>
+                <svg class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <p>
+                        TextLens accepts <strong>Adobe PDF (<code>.pdf</code>)</strong> and <strong>Microsoft Word (<code>.docx</code>)</strong> files up to 35 MB in size.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        Uploaded files undergo dual-stage validation: file extension verification and header byte inspection (verifying PDF headers <code>%PDF-</code> and Word OpenXML packaging structures). Legacy <code>.doc</code>, spreadsheet, presentation, archive, and image files are rejected cleanly before parsing.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Item 4 -->
+        <div class="accordion-item">
+            <button type="button" class="accordion-header" aria-expanded="false">
+                <span class="accordion-title-wrap">
+                    <span style="color: var(--brand-navy); font-size: 14px; font-family: var(--font-mono);">04</span>
+                    <span>What is the empirical detection accuracy of TextLens?</span>
+                </span>
+                <svg class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <p>
+                        On an independent 10,000-sample balanced holdout test set (5,000 human samples and 5,000 AI samples from diverse genres), the active V3 Multi-Layer Ensemble achieves:
+                    </p>
+                    <ul style="margin: 8px 0 8px 24px; line-height: 1.6;">
+                        <li><strong>90.93% Overall Accuracy</strong> (vs 89.74% in V2 TF-IDF and 51.78% in legacy baseline)</li>
+                        <li><strong>90.93% Weighted F1-Score</strong></li>
+                        <li><strong>0.9700 ROC-AUC</strong> and <strong>0.0685 Brier score</strong></li>
+                        <li><strong>91.20% Human Specificity</strong> (4,560 / 5,000 human samples classified correctly; 4.90% confident FPR)</li>
+                        <li><strong>90.66% AI Sensitivity</strong> (4,533 / 5,000 AI samples detected)</li>
+                    </ul>
+                    <p>
+                        For full confusion matrices and generator breakdowns, visit the <a href="{{ url_for('model_performance') }}" style="color: var(--brand-navy); font-weight: 600;">Model Benchmarks</a> page.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Item 5 -->
+        <div class="accordion-item">
+            <button type="button" class="accordion-header" aria-expanded="false">
+                <span class="accordion-title-wrap">
+                    <span style="color: var(--brand-navy); font-size: 14px; font-family: var(--font-mono);">05</span>
+                    <span>Can TextLens provide 100% definitive proof of AI generation?</span>
+                </span>
+                <svg class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <p>
+                        <strong>No statistical detector can or should be treated as definitive legal proof of authorship.</strong> Natural language is infinitely expressive, and human authors can occasionally produce formulaic prose, while advanced language models can mimic informal human rhythms.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        TextLens is designed as an <strong>assistive forensic screening tool</strong> to highlight anomalies, provide location markers, and support qualified human review. Disciplinary or publication decisions should always incorporate human contextual judgment, drafting history, and editorial consultation.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Item 6 -->
+        <div class="accordion-item">
+            <button type="button" class="accordion-header" aria-expanded="false">
+                <span class="accordion-title-wrap">
+                    <span style="color: var(--brand-navy); font-size: 14px; font-family: var(--font-mono);">06</span>
+                    <span>How do I export, download, or clear my analysis history?</span>
+                </span>
+                <svg class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <p>
+                        TextLens provides several export and management methods:
+                    </p>
+                    <ul style="margin: 8px 0 8px 24px; line-height: 1.6;">
+                        <li><strong>Export All History (JSON):</strong> Download a structured JSON export of all logged records via the <a href="{{ url_for('history') }}" style="color: var(--brand-navy); font-weight: 600;">Analysis History</a> page or directly at <code>/api/history/export-json</code>.</li>
+                        <li><strong>Individual PDF / Markdown Reports:</strong> Click any record in history to download a publication-ready PDF or Markdown report with SHA-256 integrity hash.</li>
+                        <li><strong>Clear All History:</strong> Click <strong>Clear All History</strong> in History or Settings. A custom modal will ask for confirmation, after which records and temporary export files are purged without reloading the page.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

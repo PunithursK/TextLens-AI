@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Record {{ record.analysis_id }} — TextLens{% endblock %}
+
+{% block content %}
+<style>
+/* History View Verso Enhancements */
+.record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+.record-title-group h1 {
+    margin-top: 8px;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}
+.record-meta-bar {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.record-export-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.record-summary-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 24px 28px;
+    background: var(--bg-subtle);
+    border-radius: var(--radius-md);
+    margin: 24px 0;
+    border: 1px solid var(--border-subtle);
+    width: 100%;
+}
+.record-stat-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+.passage-filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.passage-filter-btn {
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.passage-filter-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+}
+.passage-filter-btn.active {
+    background: var(--verso-black);
+    color: var(--verso-warm-beige);
+    border-color: var(--verso-black);
+}
+[data-theme="dark"] .passage-filter-btn.active {
+    background: var(--verso-warm-beige);
+    color: var(--verso-black);
+    border-color: var(--verso-warm-beige);
+}
+</style>
+
+<div class="card">
+    <!-- Header with Back Link & Prominent Export Buttons -->
+    <div class="record-header">
+        <div class="record-title-group">
+            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 8px;">
+                <a href="{{ url_for('history') }}" style="font-size: 14px; color: var(--text-primary); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--bg-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    Back to History
+                </a>
+                <span class="page-header-logo-wrap" style="padding: 4px 8px;">
+                    <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" style="height: 32px; width: auto; aspect-ratio: 601 / 353; object-fit: contain; display: block;">
+                </span>
+            </div>
+            <h1>{{ record.document_name }}</h1>
+            <div class="record-meta-bar">
+                <span>Analyzed on <strong>{{ record.created_at }}</strong></span>
+                <span>&bull;</span>
+                <span>Model: <strong>{{ record.model_version }}</strong></span>
+                <span>&bull;</span>
+                <span>Record ID: <code style="font-family: var(--font-mono); background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px;">{{ record.analysis_id }}</code></span>
+                <span>&bull;</span>
+                <span class="badge" style="background: var(--bg-subtle); font-size: 11px;">{{ record.input_type | upper }}</span>
+            </div>
+        </div>
+
+        <!-- Prominent Download Analysis Report -->
+        <div class="record-export-group">
+            <span style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">Export Report:</span>
+            <a href="{{ url_for('view_ai_report', analysis_id=record.analysis_id) }}" class="btn btn-secondary" style="padding: 8px 14px; font-size: 13px;">
+                AI Report
+            </a>
+            <a href="{{ url_for('view_similarity_report', analysis_id=record.analysis_id) }}" class="btn btn-secondary" style="padding: 8px 14px; font-size: 13px;">
+                Similarity Report
+            </a>
+            <a href="{{ url_for('export_ai_pdf', analysis_id=record.analysis_id) }}" class="btn btn-primary" style="padding: 8px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                AI PDF
+            </a>
+            <a href="{{ url_for('export_similarity_pdf', analysis_id=record.analysis_id) }}" class="btn btn-primary" style="padding: 8px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Similarity PDF
+            </a>
+            <a href="{{ url_for('export_markdown', analysis_id=record.analysis_id) }}" class="btn btn-secondary" style="padding: 8px 14px; font-size: 13px;">
+                MD
+            </a>
+            <button type="button" class="btn btn-danger delete-record-btn" data-id="{{ record.analysis_id }}" style="padding: 8px 12px; font-size: 13px;" title="Delete this record from audit history">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Assessment Banner -->
+    <div class="record-summary-banner">
+        <div>
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">
+                Classification Assessment
+            </div>
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                {% if record.overall_prediction == 'AI-WRITTEN' %}
+                    <span class="badge badge-ai" style="font-size: 15px; padding: 7px 18px;">AI-WRITTEN</span>
+                {% elif record.overall_prediction == 'HUMAN-WRITTEN' %}
+                    <span class="badge badge-human" style="font-size: 15px; padding: 7px 18px;">HUMAN-WRITTEN</span>
+                {% else %}
+                    <span class="badge badge-uncertain" style="font-size: 15px; padding: 7px 18px;">UNCERTAIN</span>
+                {% endif %}
+                <span style="font-size: 20px; font-weight: 800; color: var(--text-primary);">
+                    {{ record.confidence }}% Confidence
+                </span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 32px; align-items: center; flex-wrap: wrap;">
+            <div class="record-stat-inline">
+                <span style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Total Word Count</span>
+                <span style="font-size: 22px; font-weight: 800; color: var(--text-primary);">{{ "{:,}".format(record.word_count) }}</span>
+            </div>
+            <div class="record-stat-inline">
+                <span style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Passages Evaluated</span>
+                <span style="font-size: 22px; font-weight: 800; color: var(--text-primary);">{{ record.passages_count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word-Weighted Tri-Color Meter Bar -->
+    <div class="meter-container" style="margin: 24px 0 32px 0;">
+        <div class="meter-legend" style="margin-bottom: 8px;">
+            <span style="color: var(--status-ai); font-weight: 700;">AI-Written: {{ record.ai_percentage }}%</span>
+            <span style="color: var(--status-uncertain); font-weight: 700;">Uncertain: {{ record.uncertain_percentage }}%</span>
+            <span style="color: var(--status-human); font-weight: 700;">Human-Written: {{ record.human_percentage }}%</span>
+        </div>
+        <div class="meter-bar" style="height: 14px; border-radius: var(--radius-full);">
+            <div class="meter-segment meter-ai" style="width: {{ record.ai_percentage }}%;" title="AI: {{ record.ai_percentage }}%"></div>
+            <div class="meter-segment meter-uncertain" style="width: {{ record.uncertain_percentage }}%;" title="Uncertain: {{ record.uncertain_percentage }}%"></div>
+            <div class="meter-segment meter-human" style="width: {{ record.human_percentage }}%;" title="Human: {{ record.human_percentage }}%"></div>
+        </div>
+    </div>
+
+    <!-- Archived Passages Section -->
+    {% if details and details.all_passages %}
+    <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0;">
+                Archived Passages ({{ details.all_passages | length }})
+            </h3>
+            
+            <!-- Passage Filter Pills -->
+            <div class="passage-filter-bar">
+                <button type="button" class="passage-filter-btn active" data-filter="all">All ({{ details.all_passages | length }})</button>
+                <button type="button" class="passage-filter-btn" data-filter="ai">AI-Written</button>
+                <button type="button" class="passage-filter-btn" data-filter="human">Human-Written</button>
+                <button type="button" class="passage-filter-btn" data-filter="uncertain">Uncertain</button>
+            </div>
+        </div>
+        
+        <div class="passages-list">
+            {% for p in details.all_passages %}
+            <div class="passage-card {% if p.classification == 'AI-WRITTEN' %}ai{% elif p.classification == 'HUMAN-WRITTEN' %}human{% else %}uncertain{% endif %}">
+                <div class="passage-header">
+                    <div>
+                        <strong>Passage {{ p.chunk_id }}</strong> &bull; Location: <strong>{{ p.source_ref }}</strong> ({{ p.word_count }} words)
+                    </div>
+                    <div>
+                        {% if p.classification == 'AI-WRITTEN' %}
+                            <span class="badge badge-ai">AI ({{ (p.ai_probability * 100) | round(1) }}%)</span>
+                        {% elif p.classification == 'HUMAN-WRITTEN' %}
+                            <span class="badge badge-human">Human ({{ (p.human_probability * 100) | round(1) }}%)</span>
+                        {% else %}
+                            <span class="badge badge-uncertain">Uncertain (AI: {{ (p.ai_probability * 100) | round(1) }}%)</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="passage-text">
+                    {{ p.text }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div style="margin-top: 24px; padding: 24px; background: var(--bg-subtle); border-radius: var(--radius-md); text-align: center; color: var(--text-muted);">
+        <p style="margin: 0; font-size: 14px;">Detailed passage breakdowns are not available for this legacy record.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

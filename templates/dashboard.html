@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — TextLens{% endblock %}
+
+{% block content %}
+<!-- Welcome Header & Quick Action Banner -->
+<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; flex-wrap: wrap; gap: 20px;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+        <span class="page-header-logo-wrap">
+            <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="page-header-logo-img">
+        </span>
+        <div>
+            <h1 style="font-size: 32px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.025em; margin: 0;">Analytics Dashboard</h1>
+            <p style="font-size: 16px; color: var(--text-secondary); margin-top: 6px; margin-bottom: 0;">
+                Overview of detection activity, corpus metrics, and recent document analyses.
+            </p>
+        </div>
+    </div>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="{{ url_for('detector') }}" class="btn btn-primary" style="padding: 11px 22px; font-size: 14px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Analyze New Text
+        </a>
+        <a href="{{ url_for('document_analyzer') }}" class="btn btn-coral" style="padding: 11px 22px; font-size: 14px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Upload Document
+        </a>
+    </div>
+</div>
+
+<!-- 4 Key Performance Metric (KPI) Cards in Verso Styling -->
+<div class="stats-grid">
+    <div class="stat-box">
+        <div class="stat-box-label">Total Analyses Performed</div>
+        <div class="stat-box-value" id="dashboard-total-analyses" style="color: var(--brand-navy);">{{ stats.total_analyses }}</div>
+        <div class="stat-box-sub">Local SQLite audit records</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-label">Average AI %</div>
+        <div class="stat-box-value" style="color: var(--status-ai);">{{ "%.1f"|format(stats.avg_ai_pct) }}%</div>
+        <div class="stat-box-sub">{{ stats.ai_count }} AI &bull; {{ stats.human_count }} Human &bull; {{ stats.uncertain_count }} Uncertain</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-label">Words Analyzed</div>
+        <div class="stat-box-value">{{ "{:,}".format(stats.total_words) }}</div>
+        <div class="stat-box-sub">Across all processed passages</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-label">Documents Processed</div>
+        {% set doc_count = (recent_analyses | selectattr('input_type', 'in', ['pdf', 'docx']) | list | length) %}
+        <div class="stat-box-value" style="color: var(--status-human);">{{ doc_count if stats.total_analyses > 0 else 0 }}</div>
+        <div class="stat-box-sub">Multi-page PDF &amp; DOCX files</div>
+    </div>
+</div>
+
+<!-- Active Model & Dataset Summary Card Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-bottom: 28px; width: 100%;">
+    <!-- Active Inference Engine Card -->
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                Active Inference Engine
+            </h3>
+            <span class="badge badge-human">Calibrated &bull; Active</span>
+        </div>
+        {% set eval_ens = model_info.get('evaluation_results', {}).get('ensemble', {}) %}
+        {% set ens_acc = eval_ens.get('accuracy', 0.9093) * 100 %}
+        {% set ens_auc = eval_ens.get('roc_auc', 0.9700) %}
+        <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.6;">
+            <strong>{{ model_info.active_model_name }}</strong> combines {{ "{:,}".format(model_info.vocab_size) }} sublinear TF-IDF features with 73 linguistic cadence &amp; stylometric signals under isotonic calibration.
+        </p>
+        <ul style="list-style: none; font-size: 14px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px;">
+            <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                <span>Active Ensemble Dimensions:</span>
+                <strong style="color: var(--text-primary);">{{ model_info.num_features or 74 }} features (+{{ "{:,}".format(model_info.vocab_size) }} TF-IDF vocab)</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                <span>Calibration Architecture:</span>
+                <strong style="color: var(--text-primary);">Isotonic Ensemble (0.39–0.78 Uncertain)</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                <span>Holdout Test Accuracy:</span>
+                <strong style="color: var(--status-human);">{{ "%.2f"|format(ens_acc) }}% (10,000 test set)</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between;">
+                <span>ROC-AUC Metric:</span>
+                <strong style="color: var(--status-human);">{{ "%.4f"|format(ens_auc) }} (Holdout Split)</strong>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Audited Dataset Infrastructure Card -->
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                Benchmark Dataset Infrastructure
+            </h3>
+            <span class="badge badge-coral">100K Benchmark Split</span>
+        </div>
+        <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.6;">
+            Built from <strong>Majkel1337/Detect-AI</strong> (30 Parquet source partitions) into a leakage-checked, stratified <strong>100,000-sample benchmark</strong>.
+        </p>
+        <ul style="list-style: none; font-size: 14px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px;">
+            <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                <span>Processed Train / Val / Test:</span>
+                <strong style="color: var(--text-primary);">80,000 / 10,000 / 10,000</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                <span>Ensemble Training Sample Size:</span>
+                <strong style="color: var(--text-primary);">39,999 Balanced Samples</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                <span>Evaluated Source Generators:</span>
+                <strong style="color: var(--text-primary);">15 LLM Identifiers + Human</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between;">
+                <span>Covered Writing Domains:</span>
+                <strong style="color: var(--text-primary);">10 Distinct Text Genres</strong>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Recent Analysis Activity Table -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Recent Analysis Activity</h3>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Latest analyses saved to your local audit log</div>
+        </div>
+        <a href="{{ url_for('history') }}" class="btn btn-secondary" style="font-size: 13px; padding: 6px 14px;">View All History &rarr;</a>
+    </div>
+
+    {% if recent_analyses %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Document / Source</th>
+                    <th>Format</th>
+                    <th>Words</th>
+                    <th>Assessment</th>
+                    <th>AI %</th>
+                    <th>Similarity %</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recent_analyses %}
+                <tr>
+                    <td style="font-size: 13px; white-space: nowrap;">{{ r.created_at[:16] }}</td>
+                    <td style="font-weight: 700; color: var(--text-primary); max-width: clamp(240px, 25vw, 600px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.document_name }}</td>
+                    <td><span class="badge" style="background: var(--bg-subtle);">{{ r.input_type | upper }}</span></td>
+                    <td style="font-weight: 500;">{{ "{:,}".format(r.word_count) }}</td>
+                    <td>
+                        {% if r.overall_prediction == 'AI-WRITTEN' %}
+                            <span class="badge badge-ai">AI-WRITTEN</span>
+                        {% elif r.overall_prediction == 'HUMAN-WRITTEN' %}
+                            <span class="badge badge-human">HUMAN-WRITTEN</span>
+                        {% else %}
+                            <span class="badge badge-uncertain">UNCERTAIN</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--status-ai); font-weight: 700;">{{ r.ai_percentage }}%</td>
+                    <td style="color: #ef4444; font-weight: 700;">{{ "%.0f"|format(r.similarity_percentage or 0.0) }}%</td>
+                    <td style="text-align: right;">
+                        <a href="{{ url_for('view_history_item', analysis_id=r.analysis_id) }}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px;">View Report</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 48px 16px; color: var(--text-muted);">
+        <svg style="width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <p style="font-size: 16px; font-weight: 600; color: var(--text-primary);">No analyses performed yet.</p>
+        <p style="font-size: 14px; margin-top: 6px; color: var(--text-secondary);">Start your first text or document analysis to populate this live analytics log.</p>
+        <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center;">
+            <a href="{{ url_for('detector') }}" class="btn btn-primary" style="font-size: 14px; padding: 8px 20px;">Analyze Text</a>
+            <a href="{{ url_for('document_analyzer') }}" class="btn btn-coral" style="font-size: 14px; padding: 8px 20px;">Analyze Document</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

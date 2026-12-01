@@ -1,0 +1,7 @@
+{
+  "source_id": "pmc_ncbi_gaze_survey",
+  "title": "pmc.ncbi.nlm.nih.gov",
+  "domain": "pmc.ncbi.nlm.nih.gov",
+  "source_type": "Internet Data",
+  "text": "In ICUs and long-term care, caregivers usually hold up an alphabet board and watch for the patient's blinks. This is slow (about 1\u20132 words per minute), tiring for both sides, and needs a caregiver at the bedside all the time. When the caregiver leaves the room, the patient cannot call for help if a breathing tube slips, if they choke, or if they are in severe pain. A hands-free system that connects the patient's gaze to an automatic caregiver alert addresses this gap. Both-eye fusion canthal projections are computed for each eye separately and combined using iris circularity scores as weights, so a partly occluded eye has less influence."
+}

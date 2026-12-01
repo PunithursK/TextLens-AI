@@ -1,0 +1,7 @@
+{
+  "source_id": "shodhganga_thesis_assistive",
+  "title": "Thesis Submitted to Shodhganga Repository",
+  "domain": "shodhganga.inflibnet.ac.in",
+  "source_type": "Publication",
+  "text": "Multi-Eyes: A Framework for Multi-User Eye-Tracking Using Webcameras.\nA scalable gaze estimation model was used in order to maintain a balance between accuracy and computational demands. This method was tested on publicly available datasets, and a joint attention example. In this investigation, Convolutional Neural Networks (CNN), Support Vector Machines (SVM), and pixel ratios were evaluated. Issues with image quality, camera placement and precise pupil detection are discussed. Vision based eye tracking has been demonstrated to be useful for allowing free handing interaction with computers and aiding people."
+}

@@ -1,0 +1,7 @@
+{
+  "source_id": "ai_text_detection_benchmark_2025",
+  "title": "Benchmarking Statistical Perplexity and Stylometric Calibrated Ensembles for Machine Text Detection",
+  "domain": "arxiv.org/abs/2402.11890",
+  "source_type": "Publication",
+  "text": "Recent advances in large language models have stimulated rapid developments in machine-generated text detection algorithms. Contemporary detectors utilize multiple complementary analytical layers including perplexity analysis, burstiness measurement, and stylometric profiling to achieve robust discrimination against human writing. Detection systems differ in features, training data, and scoring rules; variation across tools is therefore expected. Certain writing styles, such as formal or translated text, can produce elevated signals across any system."
+}

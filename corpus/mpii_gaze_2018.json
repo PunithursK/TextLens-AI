@@ -1,0 +1,7 @@
+{
+  "source_id": "mpii_gaze_2018",
+  "title": "MPIIGaze Real-World Dataset and Deep Appearance-Based Gaze Estimation, by Zhang, Xucong Suga- 2018",
+  "domain": "ieee.org/cvpr/mpiigaze",
+  "source_type": "Publication",
+  "text": "Appearance-Based Gaze Estimation in the Wild. IEEE Conference on Computer Vision and Pattern Recognition (CVPR).\nThis work presents the MPIIGaze dataset, and explores how appearance-based gaze estimation can be performed in natural conditions. The work considers the challenges of estimating gaze with natural head movements and varying illumination; head pose and eye appearance. Images were taken during normal laptop usage to create this dataset, and the gaze was estimated using a convolutional neural network. The key point of this research is to show how gaze estimation should be tested in less controlled conditions. Within this project, it shows the importance of testing gaze estimation for multiple subjects, lighting conditions and head poses. Key contributions from the MPIIGaze work is that gaze estimation was tested on a natural dataset, and systematically analysed. It was found that it is useful to train models on a variety of eye appearances and head poses. However, generalisation between subjects and environments was found to be difficult."
+}

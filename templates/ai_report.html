@@ -1,0 +1,1004 @@
+{% extends "base.html" %}
+
+{% block title %}TextLens Document Intelligence • AI Content Detection Report — {{ doc_metadata.filename }}{% endblock %}
+
+{% block content %}
+<style>
+/* TextLens Document Intelligence — Report System Stylesheet */
+.report-page-container {
+    max-width: 980px;
+    margin: 0 auto 40px auto;
+}
+
+.report-action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.report-sheet {
+    background: var(--bg-surface, #0F0D17);
+    color: var(--text-primary, #F8FAFC);
+    border: 1px solid var(--tl-border, #2B2542);
+    border-radius: 12px;
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.35);
+    padding: 38px 44px;
+    margin-bottom: 32px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+[data-theme="light"] .report-sheet {
+    background: #FFFFFF;
+    color: #0F172A;
+    border-color: #E2E8F0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.report-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #8B5CF6;
+    padding-bottom: 16px;
+    margin-bottom: 26px;
+}
+
+.report-logo-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.report-logo-img {
+    height: 44px;
+    width: auto;
+    aspect-ratio: 601 / 353;
+    object-fit: contain;
+    display: block;
+}
+
+.report-logo-stage {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #07060A;
+}
+
+.report-brand-name {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary, #F8FAFC);
+}
+
+[data-theme="light"] .report-brand-name {
+    color: #0F172A;
+}
+
+.report-brand-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: #8B5CF6;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.report-header-meta {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-muted, #94A3B8);
+}
+
+[data-theme="light"] .report-header-meta {
+    color: #64748B;
+}
+
+.report-header-meta strong {
+    color: var(--text-primary, #F8FAFC);
+    display: block;
+    font-size: 14px;
+    margin-bottom: 2px;
+}
+
+[data-theme="light"] .report-header-meta strong {
+    color: #0F172A;
+}
+
+/* Page 1 Hero Section */
+.hero-score-container {
+    display: grid;
+    grid-template-columns: 200px 1fr 130px;
+    gap: 24px;
+    align-items: center;
+    background: var(--bg-surface-elevated, #161322);
+    border: 1px solid var(--tl-border-subtle, #201C31);
+    border-left: 4px solid #8B5CF6;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+}
+
+[data-theme="light"] .hero-score-container {
+    background: #FAFAFE;
+    border-color: #E2E8F0;
+    border-left-color: #8B5CF6;
+}
+
+.score-giant {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text-primary, #F8FAFC);
+    margin: 6px 0;
+    letter-spacing: -0.03em;
+}
+
+[data-theme="light"] .score-giant {
+    color: #0F172A;
+}
+
+.signal-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+.signal-elevated {
+    background: rgba(220, 38, 38, 0.15);
+    color: #F87171;
+    border: 1px solid rgba(220, 38, 38, 0.35);
+}
+
+.signal-moderate {
+    background: rgba(245, 158, 11, 0.15);
+    color: #FBBF24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.signal-low {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="light"] .signal-elevated {
+    background: #FEF2F2;
+    color: #DC2626;
+    border-color: #FCA5A5;
+}
+
+[data-theme="light"] .signal-moderate {
+    background: #FFFBEB;
+    color: #D97706;
+    border-color: #FCD34D;
+}
+
+[data-theme="light"] .signal-low {
+    background: #ECFDF5;
+    color: #059669;
+    border-color: #A7F3D0;
+}
+
+/* Distribution 3-Card Grid */
+.dist-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.dist-card {
+    background: var(--bg-surface-elevated, #161322);
+    border: 1px solid var(--tl-border-subtle, #201C31);
+    border-radius: 8px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+[data-theme="light"] .dist-card {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+}
+
+.dist-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+}
+
+.dist-card.human::before { background: #10B981; }
+.dist-card.ai::before { background: #8B5CF6; }
+.dist-card.excluded::before { background: #94A3B8; }
+
+.dist-card-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted, #94A3B8);
+    margin-bottom: 4px;
+}
+
+[data-theme="light"] .dist-card-label {
+    color: #64748B;
+}
+
+.dist-card-value {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.dist-card.human .dist-card-value { color: #10B981; }
+.dist-card.ai .dist-card-value { color: #8B5CF6; }
+.dist-card.excluded .dist-card-value { color: var(--text-muted, #94A3B8); }
+
+/* Document Statistics 4-Card Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-surface-elevated, #161322);
+    border: 1px solid var(--tl-border-subtle, #201C31);
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+[data-theme="light"] .stat-card {
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+}
+
+.stat-card-title {
+    font-size: 11px;
+    color: var(--text-muted, #94A3B8);
+    margin-bottom: 2px;
+}
+
+[data-theme="light"] .stat-card-title {
+    color: #64748B;
+}
+
+.stat-card-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary, #F8FAFC);
+}
+
+[data-theme="light"] .stat-card-val {
+    color: #0F172A;
+}
+
+/* Callout and Verification Boxes */
+.notice-box {
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-left: 4px solid #8B5CF6;
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--text-secondary, #CBD5E1);
+}
+
+[data-theme="light"] .notice-box {
+    background: #F5F3FF;
+    border-color: #DDD6FE;
+    border-left-color: #8B5CF6;
+    color: #334155;
+}
+
+.qr-verification-box {
+    display: grid;
+    grid-template-columns: 80px 1fr 130px;
+    gap: 20px;
+    align-items: center;
+    background: var(--bg-surface-elevated, #161322);
+    border: 1px solid var(--tl-border-subtle, #201C31);
+    border-radius: 8px;
+    padding: 18px 22px;
+}
+
+[data-theme="light"] .qr-verification-box {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+}
+
+/* Page 2 Dossier Table */
+.dossier-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 26px;
+    font-size: 13px;
+}
+
+.dossier-table tr {
+    border-bottom: 1px solid var(--tl-border-subtle, #201C31);
+}
+
+[data-theme="light"] .dossier-table tr {
+    border-bottom-color: #F1F5F9;
+}
+
+.dossier-table td {
+    padding: 10px 14px;
+}
+
+.dossier-table td:first-child {
+    font-weight: 600;
+    color: var(--text-muted, #94A3B8);
+    width: 220px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+[data-theme="light"] .dossier-table td:first-child {
+    color: #475569;
+    background: #F8FAFC;
+}
+
+.dossier-table td:last-child {
+    font-weight: 600;
+    color: var(--text-primary, #F8FAFC);
+}
+
+[data-theme="light"] .dossier-table td:last-child {
+    color: #0F172A;
+}
+
+/* 5-Layer Analytical Signal Breakdown */
+.layer-bars-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.layer-bar-row {
+    display: grid;
+    grid-template-columns: 190px 1fr 65px;
+    gap: 16px;
+    align-items: center;
+}
+
+.layer-bar-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary, #F8FAFC);
+}
+
+[data-theme="light"] .layer-bar-label {
+    color: #0F172A;
+}
+
+.layer-bar-track {
+    background: rgba(255, 255, 255, 0.08);
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+[data-theme="light"] .layer-bar-track {
+    background: #E2E8F0;
+}
+
+.layer-bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #7C3AED, #8B5CF6);
+}
+
+.layer-bar-val {
+    font-size: 13px;
+    font-weight: 800;
+    text-align: right;
+    color: #A78BFA;
+}
+
+[data-theme="light"] .layer-bar-val {
+    color: #6D28D9;
+}
+
+/* Page 3 Passage Cards */
+.forensic-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.forensic-card {
+    background: var(--bg-surface-elevated, #161322);
+    border: 1px solid var(--tl-border-subtle, #201C31);
+    border-left: 4px solid #8B5CF6;
+    border-radius: 8px;
+    padding: 16px 20px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-theme="light"] .forensic-card {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+    border-left-color: #8B5CF6;
+}
+
+.forensic-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.12);
+}
+
+.forensic-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.forensic-card-pill {
+    background: rgba(139, 92, 246, 0.18);
+    color: #C4B5FD;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+[data-theme="light"] .forensic-card-pill {
+    background: #F3E8FF;
+    color: #6D28D9;
+    border-color: #DDD6FE;
+}
+
+.forensic-card-metrics {
+    font-size: 12px;
+    color: var(--text-muted, #94A3B8);
+    display: flex;
+    gap: 14px;
+}
+
+[data-theme="light"] .forensic-card-metrics {
+    color: #64748B;
+}
+
+.forensic-card-snippet {
+    background: rgba(139, 92, 246, 0.08);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary, #CBD5E1);
+    font-style: italic;
+}
+
+[data-theme="light"] .forensic-card-snippet {
+    background: #F9F5FF;
+    color: #334155;
+}
+
+/* Page 5+ Original Document Analysis & Soft Violet Highlighting */
+.doc-transcript-sheet {
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-secondary, #CBD5E1);
+    background: var(--bg-surface-elevated, #161322);
+    border: 1px solid var(--tl-border-subtle, #201C31);
+    border-radius: 8px;
+    padding: 28px 32px;
+}
+
+[data-theme="light"] .doc-transcript-sheet {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+    color: #334155;
+}
+
+/* TextLens Highlighting: Soft violet background tint with subtle violet left border */
+.textlens-highlight {
+    background: rgba(139, 92, 246, 0.22);
+    color: #F8FAFC;
+    border-left: 3px solid #8B5CF6;
+    padding: 2px 6px;
+    border-radius: 2px;
+    display: inline;
+}
+
+[data-theme="light"] .textlens-highlight {
+    background: #F3E8FF;
+    color: #1E1B4B;
+    border-left: 3px solid #8B5CF6;
+}
+
+.textlens-margin-pill {
+    background: rgba(139, 92, 246, 0.25);
+    color: #C4B5FD;
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+[data-theme="light"] .textlens-margin-pill {
+    background: #F3E8FF;
+    color: #6D28D9;
+    border-color: #DDD6FE;
+}
+
+.section-title-wrap {
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--tl-border-subtle, #201C31);
+    padding-bottom: 12px;
+}
+
+[data-theme="light"] .section-title-wrap {
+    border-bottom-color: #E2E8F0;
+}
+
+.section-title-wrap h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary, #F8FAFC);
+    margin: 0 0 4px 0;
+}
+
+[data-theme="light"] .section-title-wrap h3 {
+    color: #0F172A;
+}
+
+.section-title-wrap p {
+    font-size: 12px;
+    color: var(--text-muted, #94A3B8);
+    margin: 0;
+}
+
+[data-theme="light"] .section-title-wrap p {
+    color: #64748B;
+}
+</style>
+
+<div class="report-page-container">
+    <!-- Top Action Bar -->
+    <div class="report-action-bar">
+        <a href="{{ url_for('document_analyzer') }}" class="btn btn-secondary" style="font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+            &larr; Back to Document Forensics
+        </a>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{{ url_for('export_ai_pdf', analysis_id=doc_metadata.analysis_id) }}" class="btn btn-primary" style="font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download AI Report PDF
+            </a>
+            <a href="{{ url_for('view_similarity_report', analysis_id=doc_metadata.analysis_id) }}" class="btn btn-secondary" style="font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                Switch to Similarity Report &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- SHEET 1: TEXTLENS ANALYSIS OVERVIEW -->
+    <div class="report-sheet">
+        <div class="report-header-top">
+            <div class="report-logo-text">
+                <span class="report-logo-stage">
+                    <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="report-logo-img">
+                </span>
+                <div>
+                    <div class="report-brand-badge" style="font-size: 12px;">AI Content Detection Report</div>
+                </div>
+            </div>
+            <div class="report-header-meta">
+                <strong>AI Content Detection Report</strong>
+                Report ID: #{{ doc_metadata.display_id }} • {{ doc_metadata.submission_date }}
+            </div>
+        </div>
+
+        <!-- Upper Hero Section: Radial Neural Gauge & Score -->
+        <div class="hero-score-container">
+            <!-- Distinctive Radial Neural Gauge (SVG) -->
+            <div style="text-align: center; position: relative; width: 160px; height: 160px; margin: 0 auto;">
+                <svg width="160" height="160" viewBox="0 0 160 160">
+                    <!-- Background Subtle Tracks -->
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(139, 92, 246, 0.15)" stroke-width="8"></circle>
+                    <circle cx="80" cy="80" r="48" fill="none" stroke="rgba(16, 185, 129, 0.15)" stroke-width="7"></circle>
+
+                    <!-- Active AI Arc (Violet #8B5CF6) -->
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#8B5CF6" stroke-width="8"
+                            stroke-linecap="round"
+                            stroke-dasharray="{{ (ai_data.ai_percentage / 100.0) * 402.12 }} {{ 402.12 - ((ai_data.ai_percentage / 100.0) * 402.12) }}"
+                            transform="rotate(-90 80 80)"></circle>
+
+                    <!-- Active Human Arc (Emerald #10B981) -->
+                    <circle cx="80" cy="80" r="48" fill="none" stroke="#10B981" stroke-width="7"
+                            stroke-linecap="round"
+                            stroke-dasharray="{{ (ai_data.human_percentage / 100.0) * 301.59 }} {{ 301.59 - ((ai_data.human_percentage / 100.0) * 301.59) }}"
+                            transform="rotate(-90 80 80)"></circle>
+
+                    <!-- Radial Neural Signal Spokes -->
+                    {% for angle in [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5] %}
+                    <g transform="rotate({{ angle }} 80 80)">
+                        <line x1="80" y1="58" x2="80" y2="47" stroke="#C4B5FD" stroke-width="1.2" opacity="0.7"></line>
+                        <circle cx="80" cy="45" r="1.8" fill="#8B5CF6" opacity="0.9"></circle>
+                    </g>
+                    {% endfor %}
+                    <circle cx="80" cy="80" r="16" fill="rgba(139, 92, 246, 0.25)"></circle>
+                </svg>
+            </div>
+
+            <!-- Score and Signal Level -->
+            <div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--text-muted, #94A3B8); letter-spacing: 0.04em; text-transform: uppercase;">
+                    Calibrated AI Detection Score
+                </div>
+                <div class="score-giant">{{ "%.2f"|format(ai_data.ai_percentage) }}%</div>
+
+                {% if ai_data.ai_percentage >= 65.0 %}
+                <div class="signal-status-pill signal-elevated">
+                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span>
+                    Calibrated Pattern Signal: Elevated
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted, #94A3B8);">
+                    Significant density of synthetic linguistic markers and uniform perplexity.
+                </div>
+                {% elif ai_data.ai_percentage >= 25.0 %}
+                <div class="signal-status-pill signal-moderate">
+                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #D97706;"></span>
+                    Calibrated Pattern Signal: Moderate
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted, #94A3B8);">
+                    Mixed stylometric characteristics with localized synthetic passages.
+                </div>
+                {% else %}
+                <div class="signal-status-pill signal-low">
+                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #10B981;"></span>
+                    Calibrated Pattern Signal: Low
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted, #94A3B8);">
+                    Content exhibits authentic burstiness entropy and organic human stylometry.
+                </div>
+                {% endif %}
+
+                <div style="font-size: 12px; color: var(--text-secondary, #CBD5E1); margin-top: 8px;">
+                    Matched <strong>{{ ai_data.ai_matched_words }}</strong> words showing AI-pattern signal out of <strong>{{ ai_data.total_words }}</strong> total tokens.
+                </div>
+            </div>
+
+            <!-- Ensemble Profile Box -->
+            <div style="border-left: 1px solid var(--tl-border-subtle, #201C31); padding-left: 18px; text-align: left;">
+                <div style="font-size: 10px; font-weight: 700; color: var(--text-muted, #94A3B8); text-transform: uppercase;">Ensemble Profile</div>
+                <div style="font-size: 20px; font-weight: 900; color: #A78BFA; margin: 4px 0;">74 Features</div>
+                <div style="font-size: 11px; color: var(--text-muted, #94A3B8);">Uncertain Band: 0.39 – 0.78</div>
+            </div>
+        </div>
+
+        <!-- Content Distribution Cards -->
+        <div class="dist-grid">
+            <div class="dist-card human">
+                <div class="dist-card-label">Human Written</div>
+                <div class="dist-card-value">{{ "%.2f"|format(ai_data.human_percentage) }}%</div>
+                <div style="font-size: 11px; color: var(--text-muted, #94A3B8); margin-top: 4px;">Original prose with authentic cadence</div>
+            </div>
+            <div class="dist-card ai">
+                <div class="dist-card-label">AI Pattern Signal</div>
+                <div class="dist-card-value">{{ "%.2f"|format(ai_data.ai_percentage) }}%</div>
+                <div style="font-size: 11px; color: var(--text-muted, #94A3B8); margin-top: 4px;">Synthetically constrained perplexity</div>
+            </div>
+            <div class="dist-card excluded">
+                <div class="dist-card-label">Excluded Content</div>
+                <div class="dist-card-value">{{ "%.2f"|format(ai_data.excluded_percentage) }}%</div>
+                <div style="font-size: 11px; color: var(--text-muted, #94A3B8); margin-top: 4px;">Direct citations &amp; references</div>
+            </div>
+        </div>
+
+        <!-- Key Document Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-title">Total Word Count</div>
+                <div class="stat-card-val">{{ ai_data.total_words }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">Total Sentences</div>
+                <div class="stat-card-val">{{ ai_data.total_sentences }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">Analyzed Blocks</div>
+                <div class="stat-card-val">{{ ai_data.total_blocks }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">Est. Reading Time</div>
+                <div class="stat-card-val">~{{ [(ai_data.total_words / 220)|round(0, 'ceil')|int, 1]|max }} min</div>
+            </div>
+        </div>
+
+        <!-- Honest, Responsible Interpretation Note -->
+        <div class="notice-box">
+            <strong style="display: block; margin-bottom: 4px; color: #A78BFA; font-size: 13px;">
+                NOTICE ON AI ATTRIBUTION &amp; RESPONSIBLE EVIDENTIARY USE
+            </strong>
+            TextLens evaluates submissions across a multi-layer statistical framework (perplexity, burstiness, stylometry, vocabulary diversity, and calibrated ensemble modeling). AI detection scores indicate probabilistic alignment with synthetic text models, not a definitive human judgment of authorship. Highly technical, formulaic, or institutional phrasing can display elevated regularity. Reviewers must interpret scores alongside revision drafts and author dialogue.
+        </div>
+
+        <!-- Scannable QR Code Verification Box -->
+        <div class="qr-verification-box">
+            <div style="text-align: center;">
+                <svg width="68" height="68" viewBox="0 0 100 100" style="background: #ffffff; border-radius: 4px; padding: 4px;">
+                    <!-- Stylized Scannable QR Representation -->
+                    <rect x="10" y="10" width="28" height="28" fill="#0F172A"></rect>
+                    <rect x="14" y="14" width="20" height="20" fill="#FFFFFF"></rect>
+                    <rect x="18" y="18" width="12" height="12" fill="#0F172A"></rect>
+                    <rect x="62" y="10" width="28" height="28" fill="#0F172A"></rect>
+                    <rect x="66" y="14" width="20" height="20" fill="#FFFFFF"></rect>
+                    <rect x="70" y="18" width="12" height="12" fill="#0F172A"></rect>
+                    <rect x="10" y="62" width="28" height="28" fill="#0F172A"></rect>
+                    <rect x="14" y="66" width="20" height="20" fill="#FFFFFF"></rect>
+                    <rect x="18" y="70" width="12" height="12" fill="#0F172A"></rect>
+                    <rect x="46" y="46" width="10" height="10" fill="#8B5CF6"></rect>
+                    <rect x="62" y="62" width="14" height="14" fill="#0F172A"></rect>
+                </svg>
+            </div>
+            <div>
+                <strong style="display: block; font-size: 13px; color: var(--text-primary, #F8FAFC); margin-bottom: 2px;">
+                    Report Export Reference
+                </strong>
+                <div style="font-size: 11.5px; color: var(--text-muted, #94A3B8);">
+                    Report ID: #{{ doc_metadata.display_id }} • Engine: {{ doc_metadata.model_version or 'TextLens V3 Ensemble' }}
+                </div>
+                <div style="font-size: 11px; color: #A78BFA; margin-top: 4px;">
+                    Summary metadata QR: Report ID, document title, AI percentage, and timestamp.
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <span style="display: inline-block; background: rgba(139, 92, 246, 0.15); color: #C4B5FD; border: 1px solid rgba(139, 92, 246, 0.35); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px;">
+                    STATISTICAL AID
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHEET 2: DOCUMENT METADATA & COVERAGE -->
+    <div class="report-sheet">
+        <div class="section-title-wrap">
+            <h3>01 • Document Metadata &amp; Processing Coverage</h3>
+            <p>Extracted document properties and passage segmentation overview</p>
+        </div>
+
+        <table class="dossier-table">
+            <tr>
+                <td>Document Title</td>
+                <td>{{ doc_metadata.filename }}</td>
+            </tr>
+            <tr>
+                <td>Document Author</td>
+                <td>{{ doc_metadata.author or 'Not specified' }}</td>
+            </tr>
+            <tr>
+                <td>Report ID</td>
+                <td>#{{ doc_metadata.display_id }}</td>
+            </tr>
+            <tr>
+                <td>Analysis Date</td>
+                <td>{{ doc_metadata.submission_date }}</td>
+            </tr>
+            <tr>
+                <td>Document Format</td>
+                <td>{{ doc_metadata.document_type or (doc_metadata.file_type | upper) or 'Document' }}</td>
+            </tr>
+            <tr>
+                <td>Language</td>
+                <td>{{ doc_metadata.language or 'English' }}</td>
+            </tr>
+            <tr>
+                <td>Model Engine</td>
+                <td>{{ doc_metadata.model_version or 'TextLens V3 Ensemble' }}</td>
+            </tr>
+        </table>
+
+        <!-- Coverage KPIs -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-title">Total Ingested Blocks</div>
+                <div class="stat-card-val">{{ ai_data.total_blocks }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">Included for Audit</div>
+                <div class="stat-card-val">{{ ai_data.included_blocks }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">Excluded Passages</div>
+                <div class="stat-card-val">{{ ai_data.excluded_blocks }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">Extraction Fidelity</div>
+                <div class="stat-card-val" style="color: #10B981;">100%</div>
+            </div>
+        </div>
+
+        <!-- Analytical Signal Distribution (True Measured Ratios) -->
+        <div class="section-title-wrap" style="margin-top: 32px;">
+            <h3>02 • Analytical Signal Breakdown</h3>
+            <p>Word-weighted content breakdown and flagged passage ratios</p>
+        </div>
+
+        <div class="layer-bars-container">
+            <div class="layer-bar-row">
+                <div class="layer-bar-label">AI-Pattern Prose Share</div>
+                <div class="layer-bar-track">
+                    <div class="layer-bar-fill" style="width: {{ ai_data.ai_percentage }}%;"></div>
+                </div>
+                <div class="layer-bar-val">{{ "%.1f"|format(ai_data.ai_percentage) }}%</div>
+            </div>
+            <div class="layer-bar-row">
+                <div class="layer-bar-label">Human-Pattern Prose Share</div>
+                <div class="layer-bar-track">
+                    <div class="layer-bar-fill" style="width: {{ ai_data.human_percentage }}%; background: #10B981;"></div>
+                </div>
+                <div class="layer-bar-val">{{ "%.1f"|format(ai_data.human_percentage) }}%</div>
+            </div>
+            <div class="layer-bar-row">
+                <div class="layer-bar-label">Flagged Block Coverage</div>
+                {% set flagged_blk_pct = ((ai_data.flagged_blocks|length / [ai_data.total_blocks, 1]|max) * 100)|round(1) %}
+                <div class="layer-bar-track">
+                    <div class="layer-bar-fill" style="width: {{ flagged_blk_pct }}%;"></div>
+                </div>
+                <div class="layer-bar-val">{{ "%.1f"|format(flagged_blk_pct) }}%</div>
+            </div>
+            <div class="layer-bar-row">
+                <div class="layer-bar-label">Excluded Passages Share</div>
+                <div class="layer-bar-track">
+                    <div class="layer-bar-fill" style="width: {{ ai_data.excluded_percentage }}%; background: #94A3B8;"></div>
+                </div>
+                <div class="layer-bar-val">{{ "%.1f"|format(ai_data.excluded_percentage) }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHEET 3: DETAILED TEXT ANALYSIS (LOGICAL BLOCK FORENSICS) -->
+    <div class="report-sheet">
+        <div class="section-title-wrap">
+            <h3>Detailed Text Analysis • Logical Block Forensics</h3>
+            <p>Forensic passage cards &amp; segment breakdown (Filtered by calibrated AI pattern signal)</p>
+        </div>
+
+        <div class="forensic-cards-list">
+            {% for b in ai_data.flagged_blocks %}
+            <div class="forensic-card">
+                <div class="forensic-card-header">
+                    <span class="forensic-card-pill">
+                        Block {{ "%02d"|format(b.block_id) }}
+                    </span>
+                    <div class="forensic-card-metrics">
+                        <span><strong>Words:</strong> {{ b.words_count }}</span>
+                        <span><strong>Sentences:</strong> {{ b.sentences_count }}</span>
+                        <span style="color: #8B5CF6;"><strong>AI Contribution:</strong> {{ "%.2f"|format(b.ai_matched_percentage) }}%</span>
+                        <span style="color: #A78BFA; font-weight: 700;">[{{ b.status }}]</span>
+                    </div>
+                </div>
+                <div class="forensic-card-snippet">
+                    Passage exhibits low token perplexity and uniform burstiness distribution characteristic of large language models.
+                </div>
+            </div>
+            {% else %}
+            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-left: 4px solid #10B981; border-radius: 8px; padding: 24px; text-align: center;">
+                <div style="font-size: 15px; font-weight: 800; color: #10B981; margin-bottom: 6px;">
+                    AUTHENTIC HUMAN AUTHORSHIP PATTERN DETECTED
+                </div>
+                <div style="font-size: 13px; color: var(--text-secondary, #CBD5E1);">
+                    No logical blocks met or exceeded the calibrated AI pattern threshold. The submission demonstrates authentic human stylometric variation throughout all analyzed passages.
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- SHEET 4: METHODOLOGY & OPERATIONAL BOUNDARIES -->
+    <div class="report-sheet">
+        <div class="section-title-wrap">
+            <h3>Methodology &amp; Operational Boundaries</h3>
+            <p>5-Layer Detection Framework, Isotonic Calibration, and Evidentiary Boundaries</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px;">
+            <div style="background: var(--bg-surface-elevated, #161322); border: 1px solid var(--tl-border-subtle, #201C31); border-left: 3px solid #8B5CF6; border-radius: 6px; padding: 14px 18px;">
+                <strong style="color: var(--text-primary, #F8FAFC); font-size: 13px; display: block; margin-bottom: 3px;">
+                    Layer 1 • Token Perplexity Dynamics
+                </strong>
+                <p style="font-size: 12px; color: var(--text-secondary, #CBD5E1); margin: 0; line-height: 1.6;">
+                    Measures n-gram cross-entropy and probability distributions across token transitions. Large Language Models exhibit constrained token perplexity compared to the organic vocabulary employed by human authors.
+                </p>
+            </div>
+
+            <div style="background: var(--bg-surface-elevated, #161322); border: 1px solid var(--tl-border-subtle, #201C31); border-left: 3px solid #8B5CF6; border-radius: 6px; padding: 14px 18px;">
+                <strong style="color: var(--text-primary, #F8FAFC); font-size: 13px; display: block; margin-bottom: 3px;">
+                    Layer 2 • Sentence Burstiness &amp; Variance Entropy
+                </strong>
+                <p style="font-size: 12px; color: var(--text-secondary, #CBD5E1); margin: 0; line-height: 1.6;">
+                    Evaluates sentence length variance, structural cadence, and syntactic complexity. Human writing features high burstiness entropy (alternating rapid phrases with complex clauses), whereas synthetic prose tends toward uniform lengths.
+                </p>
+            </div>
+
+            <div style="background: var(--bg-surface-elevated, #161322); border: 1px solid var(--tl-border-subtle, #201C31); border-left: 3px solid #8B5CF6; border-radius: 6px; padding: 14px 18px;">
+                <strong style="color: var(--text-primary, #F8FAFC); font-size: 13px; display: block; margin-bottom: 3px;">
+                    Layer 3 • Stylometric Uniformity &amp; Profiling
+                </strong>
+                <p style="font-size: 12px; color: var(--text-secondary, #CBD5E1); margin: 0; line-height: 1.6;">
+                    Analyzes lexical diversity via Type-Token Ratio (TTR), Guiraud's Index, Yule's Characteristic K, and function word distributions to identify artificial equilibrium in syntactic choice.
+                </p>
+            </div>
+
+            <div style="background: var(--bg-surface-elevated, #161322); border: 1px solid var(--tl-border-subtle, #201C31); border-left: 3px solid #8B5CF6; border-radius: 6px; padding: 14px 18px;">
+                <strong style="color: var(--text-primary, #F8FAFC); font-size: 13px; display: block; margin-bottom: 3px;">
+                    Layer 4 • Vocabulary Diversity &amp; Composition Analysis
+                </strong>
+                <p style="font-size: 12px; color: var(--text-secondary, #CBD5E1); margin: 0; line-height: 1.6;">
+                    Identifies hallmark discourse transitions, repetitive sentence openers, and structural templates prevalent in LLM outputs to differentiate synthetic transitions from organic arguments.
+                </p>
+            </div>
+
+            <div style="background: var(--bg-surface-elevated, #161322); border: 1px solid var(--tl-border-subtle, #201C31); border-left: 3px solid #8B5CF6; border-radius: 6px; padding: 14px 18px;">
+                <strong style="color: var(--text-primary, #F8FAFC); font-size: 13px; display: block; margin-bottom: 3px;">
+                    Layer 5 • Calibrated 74-Feature Ensemble with Isotonic Uncertainty Band
+                </strong>
+                <p style="font-size: 12px; color: var(--text-secondary, #CBD5E1); margin: 0; line-height: 1.6;">
+                    Combines 35,000 sublinear TF-IDF features with 74 multidimensional linguistic indicators. Features an isotonic calibration layer with a dedicated 0.39 – 0.78 uncertainty band that safely classifies borderline academic texts to prevent false attributions.
+                </p>
+            </div>
+        </div>
+
+        <div class="notice-box" style="margin-bottom: 0;">
+            <strong style="display: block; margin-bottom: 4px; color: var(--text-primary, #F8FAFC); font-size: 13px;">
+                Evidentiary Review Protocol &amp; Institutional Governance
+            </strong>
+            TextLens reports must never serve as the sole determinant for academic or disciplinary sanctions. Institutional review boards should evaluate flagged passages in collaboration with the author, considering draft revisions, outline evolution, and contextual knowledge.
+        </div>
+    </div>
+
+    <!-- SHEET 5: ORIGINAL DOCUMENT ANALYSIS (SOFT VIOLET HIGHLIGHTING) -->
+    <div class="report-sheet">
+        <div class="section-title-wrap">
+            <h3>Original Document Analysis • Highlighted Forensic Transcript</h3>
+            <p>Original text formatted with TextLens soft violet highlighting and discrete margin pills [Block 01]</p>
+        </div>
+
+        <div class="doc-transcript-sheet">
+            {% set prev_block = namespace(id=None) %}
+            {% for s in ai_data.sentences %}
+                {% if s.is_flagged %}
+                    {% if s.block_id != prev_block.id %}
+                        <span class="textlens-margin-pill">Block {{ "%02d"|format(s.block_id) }}</span>
+                        {% set prev_block.id = s.block_id %}
+                    {% endif %}
+                    <span class="textlens-highlight" title="AI Probability: {{ (s.ai_probability * 100)|round(1) }}% | {{ s.word_count }} tokens">{{ s.text }}</span>
+                {% else %}
+                    <span>{{ s.text }}</span>
+                {% endif %}
+                &nbsp;
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

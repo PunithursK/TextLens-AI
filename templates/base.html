@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Anti-FOUC Immediate Theme & Preferences Initialization -->
+    <!-- Default: data-theme="dark" data-font-size="standard" data-layout="comfortable" -->
+    <script>
+        (function() {
+            try {
+                var theme = localStorage.getItem('textlens_theme');
+                var effectiveTheme = 'dark';
+                if (theme === 'dark' || theme === 'light') {
+                    effectiveTheme = theme;
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    effectiveTheme = 'dark';
+                } else {
+                    effectiveTheme = 'dark';
+                }
+                document.documentElement.setAttribute('data-theme', effectiveTheme);
+                document.documentElement.style.backgroundColor = effectiveTheme === 'dark' ? '#07060A' : '#F8FAFC';
+                document.documentElement.style.color = effectiveTheme === 'dark' ? '#F8FAFC' : '#0F172A';
+
+                var fontSize = localStorage.getItem('textlens_font_size') || 'standard';
+                document.documentElement.setAttribute('data-font-size', fontSize);
+
+                var layout = localStorage.getItem('textlens_layout') || 'comfortable';
+                document.documentElement.setAttribute('data-layout', layout);
+
+                var highContrast = localStorage.getItem('textlens_high_contrast');
+                if (highContrast === 'true') {
+                    document.documentElement.setAttribute('data-contrast', 'high');
+                } else if (highContrast === 'false') {
+                    document.documentElement.setAttribute('data-contrast', 'normal');
+                }
+
+                var reducedMotion = localStorage.getItem('textlens_reduced_motion');
+                if (reducedMotion === 'true') {
+                    document.documentElement.setAttribute('data-reduced-motion', 'true');
+                }
+
+                var focusRings = localStorage.getItem('textlens_focus_rings');
+                if (focusRings !== null) {
+                    document.documentElement.setAttribute('data-focus-rings', focusRings);
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.documentElement.setAttribute('data-font-size', 'standard');
+                document.documentElement.setAttribute('data-layout', 'comfortable');
+            }
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TextLens — AI Content &amp; Similarity Analysis{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+</head>
+<body>
+    <!-- Top Navigation Header with Official TextLens Logo -->
+    <header class="main-nav">
+        <a href="{{ url_for('home') }}" class="brand-wrapper" aria-label="TextLens Home" title="TextLens Home">
+            <span class="brand-logo-stage">
+                <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="brand-logo-img">
+            </span>
+        </a>
+
+        <nav aria-label="Primary Navigation">
+            <ul class="nav-menu" id="primary-nav-menu">
+                <li>
+                    <a href="{{ url_for('home') }}" class="nav-item-link {% if active_page == 'home' %}active{% endif %}">
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="nav-item-link {% if active_page == 'dashboard' %}active{% endif %}">
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('detector') }}" class="nav-item-link {% if active_page == 'detector' %}active{% endif %}">
+                        Text Detector
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('document_analyzer') }}" class="nav-item-link {% if active_page == 'document_analyzer' %}active{% endif %}">
+                        Document Analyzer
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('history') }}" class="nav-item-link {% if active_page == 'history' %}active{% endif %}">
+                        Analysis History
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('model_performance') }}" class="nav-item-link {% if active_page == 'model_performance' %}active{% endif %}">
+                        Model Benchmarks
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('settings') }}" class="nav-item-link {% if active_page == 'settings' %}active{% endif %}">
+                        Settings
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('help_page') }}" class="nav-item-link {% if active_page == 'help' %}active{% endif %}">
+                        Help &amp; Support
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="nav-actions">
+            <!-- Theme Toggle Button -->
+            <button type="button" class="theme-switch-btn" id="global-theme-toggle" aria-label="Toggle theme mode" title="Switch light or dark appearance">
+                <span id="theme-toggle-icon">🌙</span>
+                <span id="theme-toggle-text">Dark</span>
+            </button>
+            <!-- Mobile Menu Hamburger Button -->
+            <button type="button" class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-controls="primary-nav-menu" aria-expanded="false">&#9776;</button>
+        </div>
+    </header>
+
+    <!-- Main Page Content Container -->
+    <main class="page-container" id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Footer with TextLens Brand Identity -->
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-logo-stage footer-logo-stage">
+                    <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="footer-logo-img">
+                </span>
+                <div class="footer-brand-text">
+                    <span>AI Content Detection &amp; Similarity Reporting</span>
+                </div>
+            </div>
+            <div class="footer-meta">
+                <span>Multi-Layer Linguistic Ensemble &bull; Corpus Shingle Matching</span>
+                <span style="opacity: 0.6;">&bull;</span>
+                <span>Independent Dual Reports</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Toast Notifications Container -->
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Accessible Custom Confirmation Modal Backdrop -->
+    <div id="custom-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message">
+        <div class="modal-dialog">
+            <h3 id="modal-title" style="font-size: 20px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary);">Confirmation</h3>
+            <p id="modal-message" style="font-size: 15px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6;">Are you sure you want to proceed?</p>
+            <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <button type="button" id="modal-cancel-btn" class="btn btn-secondary" style="padding: 9px 20px;">Cancel</button>
+                <button type="button" id="modal-confirm-btn" class="btn btn-danger" style="padding: 9px 20px;">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Trigger server flash messages as toasts
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    showToast({{ message | tojson }}, {{ 'error' if category in ['danger', 'error'] else ('success' if category == 'success' else ('warning' if category == 'warning' else 'info')) | tojson }});
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

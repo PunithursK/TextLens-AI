@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History &amp; Report Library — TextLens{% endblock %}
+
+{% block content %}
+<style>
+/* History Specific Verso Styles */
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.history-title-wrap h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+.history-search-filter-box {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: var(--bg-subtle);
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 24px;
+    width: 100%;
+}
+.search-input-wrapper {
+    position: relative;
+    flex: 2;
+    min-width: 240px;
+}
+.search-input-wrapper svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.search-input-wrapper input {
+    padding-left: 36px;
+}
+.history-actions-cell {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+</style>
+
+<div class="card">
+    <!-- Header -->
+    <div class="history-header">
+        <div class="history-title-wrap" style="display: flex; align-items: center; gap: 14px;">
+            <span class="page-header-logo-wrap">
+                <img src="{{ url_for('static', filename='images/textlens-logo.png') }}" alt="TextLens" class="page-header-logo-img">
+            </span>
+            <div>
+                <h1>
+                    Analysis History &amp; Report Library
+                </h1>
+                <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
+                    Saved analyses with passage breakdowns, word counts, and downloadable PDF reports
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <a href="{{ url_for('export_history_json') }}" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;" title="Export entire audit log as JSON">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Export JSON
+            </a>
+            {% if records %}
+            <button type="button" class="btn btn-danger clear-history-action" id="clear-history-btn" style="padding: 8px 18px; font-size: 13px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                Clear All History
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Live Search & Multi-Filter Control Bar -->
+    {% if records %}
+    <div id="history-search-bar" class="history-search-filter-box">
+        <!-- Text & ID Search -->
+        <div class="search-input-wrapper">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="history-search-input" class="form-input" placeholder="Search by document name or analysis ID..." style="font-size: 14px; padding-top: 9px; padding-bottom: 9px;">
+        </div>
+
+        <!-- Format Filter -->
+        <div style="flex: 1; min-width: 140px;">
+            <select id="history-type-filter" class="form-select" style="font-size: 13px; padding-top: 9px; padding-bottom: 9px;">
+                <option value="all">All Formats</option>
+                <option value="text">Direct Text</option>
+                <option value="pdf">PDF Documents</option>
+                <option value="docx">Word DOCX</option>
+            </select>
+        </div>
+
+        <!-- Prediction Filter -->
+        <div style="flex: 1; min-width: 150px;">
+            <select id="history-prediction-filter" class="form-select" style="font-size: 13px; padding-top: 9px; padding-bottom: 9px;">
+                <option value="all">All Assessments</option>
+                <option value="ai-written">AI-Written Only</option>
+                <option value="human-written">Human-Written Only</option>
+                <option value="uncertain">Uncertain Only</option>
+            </select>
+        </div>
+
+        <!-- Sorting -->
+        <div style="flex: 1; min-width: 140px;">
+            <select id="history-sort-select" class="form-select" style="font-size: 13px; padding-top: 9px; padding-bottom: 9px;">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="highest-ai">Highest AI %</option>
+                <option value="lowest-ai">Lowest AI %</option>
+                <option value="words-desc">Highest Word Count</option>
+            </select>
+        </div>
+
+        <!-- Real-time Count Badge -->
+        <div id="filtered-count-display" style="font-size: 13px; color: var(--text-muted); font-weight: 600; white-space: nowrap; padding-left: 4px;">
+            Showing {{ records | length }} of {{ records | length }} records
+        </div>
+    </div>
+
+    <!-- Forensic Records Table Container -->
+    <div id="history-table-container" style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 130px;">Analysis ID</th>
+                    <th style="width: 140px;">Date &amp; Time</th>
+                    <th>Document / Source</th>
+                    <th style="width: 90px;">Format</th>
+                    <th style="width: 90px;">Words</th>
+                    <th style="width: 140px;">Assessment</th>
+                    <th style="width: 80px;">AI %</th>
+                    <th style="width: 80px;">Human %</th>
+                    <th style="width: 80px;">Similarity %</th>
+                    <th style="text-align: right; width: 170px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr id="row-{{ r.analysis_id }}" 
+                    data-id="{{ r.analysis_id }}" 
+                    data-name="{{ r.document_name }}" 
+                    data-type="{{ r.input_type }}" 
+                    data-prediction="{{ r.overall_prediction | lower }}" 
+                    data-date="{{ r.created_at }}"
+                    data-ai="{{ r.ai_percentage }}"
+                    data-words="{{ r.word_count }}">
+                    <td style="font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary);">
+                        <a href="{{ url_for('view_history_item', analysis_id=r.analysis_id) }}" style="color: inherit; text-decoration: underline; text-decoration-color: var(--border-strong);">
+                            {{ r.analysis_id }}
+                        </a>
+                    </td>
+                    <td style="font-size: 13px; white-space: nowrap; color: var(--text-secondary);">
+                        {{ r.created_at[:16] }}
+                    </td>
+                    <td style="font-weight: 700; color: var(--text-primary); max-width: clamp(240px, 25vw, 600px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <a href="{{ url_for('view_history_item', analysis_id=r.analysis_id) }}" style="color: var(--text-primary); text-decoration: none;" title="{{ r.document_name }}">
+                            {{ r.document_name }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge" style="background: var(--bg-subtle); font-size: 11px; font-weight: 700;">
+                            {{ r.input_type | upper }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600; font-size: 13px; color: var(--text-secondary);">
+                        {{ "{:,}".format(r.word_count) }}
+                    </td>
+                    <td>
+                        {% if r.overall_prediction == 'AI-WRITTEN' %}
+                            <span class="badge badge-ai">AI-WRITTEN</span>
+                        {% elif r.overall_prediction == 'HUMAN-WRITTEN' %}
+                            <span class="badge badge-human">HUMAN-WRITTEN</span>
+                        {% else %}
+                            <span class="badge badge-uncertain">UNCERTAIN</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--status-ai); font-weight: 700; font-size: 14px;">
+                        {{ r.ai_percentage }}%
+                    </td>
+                    <td style="color: var(--status-human); font-weight: 700; font-size: 14px;">
+                        {{ r.human_percentage }}%
+                    </td>
+                    <td style="color: #ef4444; font-weight: 700; font-size: 14px;">
+                        {{ "%.0f"|format(r.similarity_percentage or 0.0) }}%
+                    </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <div class="history-actions-cell">
+                            <a href="{{ url_for('view_history_item', analysis_id=r.analysis_id) }}" class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;">
+                                View
+                            </a>
+                            <a href="{{ url_for('export_ai_pdf', analysis_id=r.analysis_id) }}" class="btn btn-secondary" style="padding: 5px 8px; font-size: 11px; color: #0284c7;" title="Download AI Report PDF">
+                                AI PDF
+                            </a>
+                            <button type="button" class="btn btn-danger delete-record-btn" data-id="{{ r.analysis_id }}" style="padding: 5px 8px; font-size: 12px;" title="Delete this record">
+                                &times;
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Accessible Empty State -->
+    <div id="history-empty-state" style="text-align: center; padding: 64px 20px; color: var(--text-muted); {% if records %}display: none;{% endif %}">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--bg-subtle); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <svg style="width: 32px; height: 32px; color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </div>
+        <p style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0;">No analysis records in history</p>
+        <p style="font-size: 14px; color: var(--text-secondary); max-width: 600px; margin: 0 auto 24px auto; line-height: 1.6;">
+            Your analysis audit log is currently clear. Evaluate text in the detector or upload a multi-page document to log new records.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ url_for('detector') }}" class="btn btn-primary" style="padding: 10px 22px; font-size: 14px;">
+                Analyze Raw Text
+            </a>
+            <a href="{{ url_for('document_analyzer') }}" class="btn btn-coral" style="padding: 10px 22px; font-size: 14px;">
+                Upload PDF / DOCX
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}TextLens — AI Text Detection &amp; Similarity Analysis{% endblock %}
+
+{% block content %}
+<!-- TextLens Brand Hero Banner -->
+<section class="hero-wrapper">
+    <div class="hero-tagline">
+        <span>✦</span> Document Intelligence &bull; Dual AI &amp; Similarity Reporting
+    </div>
+    <h1 class="hero-headline">
+        AI Text Detection &amp; Document Similarity Analysis
+    </h1>
+    <p class="hero-description">
+        TextLens analyzes writing style, sentence cadence, and textual overlap across plain text, multi-page PDF, and DOCX documents.
+        Powered by a calibrated 5-layer ensemble benchmarked at <strong>90.93% holdout accuracy</strong> across 10,000 test samples, with separate downloadable AI Detection and Similarity PDF reports.
+    </p>
+
+    <div class="hero-cta-group">
+        <a href="{{ url_for('detector') }}" class="btn btn-primary" style="padding: 14px 32px; font-size: 16px;">
+            Start Text Analysis &rarr;
+        </a>
+        <a href="{{ url_for('document_analyzer') }}" class="btn btn-coral" style="padding: 14px 28px; font-size: 16px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Upload PDF / DOCX Document
+        </a>
+        <a href="#how-it-works" class="btn btn-secondary" style="padding: 14px 24px; font-size: 16px;">
+            How It Works
+        </a>
+    </div>
+</section>
+
+<!-- Live Analytical Highlights & Metrics Ticker -->
+<div class="stats-grid">
+    <div class="stat-box">
+        <div class="stat-box-label">Holdout Benchmark Split</div>
+        <div class="stat-box-value" style="color: var(--brand-navy);">100,000</div>
+        <div class="stat-box-sub">80K Train / 10K Val / 10K Test Split</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-label">V3 Ensemble Test Accuracy</div>
+        <div class="stat-box-value" style="color: var(--status-human);">90.93%</div>
+        <div class="stat-box-sub">0.9700 ROC-AUC on 10,000 Test Samples</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-label">Saved Workspace Analyses</div>
+        <div class="stat-box-value" style="color: var(--text-primary);">{{ stats.total_analyses }}</div>
+        <div class="stat-box-sub">{{ "{:,}".format(stats.total_words) }} words &bull; {{ "%.1f"|format(stats.avg_ai_pct) }}% Avg AI</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-label">Calibrated Signal Layers</div>
+        <div class="stat-box-value" style="font-size: 26px;">74 Features</div>
+        <div class="stat-box-sub">TF-IDF + Linguistic Cadence &amp; Stylometry</div>
+    </div>
+</div>
+
+<!-- What is TextLens Section -->
+<div class="card" style="margin-top: 36px;">
+    <div class="card-header">
+        <h2 class="card-title">Understanding AI Text Detection in TextLens</h2>
+        <span class="badge badge-neutral">Detection Methodology</span>
+    </div>
+    <p style="font-size: 16px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px;">
+        As large language models become ubiquitous, differentiating synthetic compositions from human prose requires careful linguistic analysis. Unlike tools that return a single arbitrary score, <strong>TextLens evaluates texts across multiple dimensions</strong>: vocabulary diversity, n-gram distribution, syntactical predictability, and sentence-to-sentence cadence.
+    </p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+        <div style="background: var(--bg-subtle); padding: 22px 24px; border-radius: var(--radius-md); border-left: 4px solid var(--status-ai);">
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--status-ai); margin-bottom: 8px;">AI-Generated Signatures</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                Language models optimize token probability, leading to high local predictability, repetitive transition phrases, and uniform sentence structures.
+            </p>
+        </div>
+        <div style="background: var(--bg-subtle); padding: 22px 24px; border-radius: var(--radius-md); border-left: 4px solid var(--status-human);">
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--status-human); margin-bottom: 8px;">Human Writing Signatures</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                Human writing exhibits idiosyncrasies, varied sentence lengths, subjective tone shifts, cultural nuance, and irregular vocabulary bursts.
+            </p>
+        </div>
+        <div style="background: var(--bg-subtle); padding: 22px 24px; border-radius: var(--radius-md); border-left: 4px solid var(--status-uncertain);">
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--status-uncertain); margin-bottom: 8px;">Uncertain &amp; Borderline Bands</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                Passages with mixed signals or short word counts are categorized as Uncertain (40%–60%), avoiding unfair or arbitrary false classifications.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Capabilities Grid with Verso Styling -->
+<div style="margin-top: 48px;">
+    <div style="text-align: center; margin-bottom: 36px;">
+        <h2 style="font-size: 30px; font-weight: 800; letter-spacing: -0.02em;">Forensic Analysis Capabilities</h2>
+        <p style="font-size: 16px; color: var(--text-secondary); margin-top: 6px;">Engineered for deep multi-page documents and complex writing structures</p>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <h3 style="font-size: 19px; font-weight: 700; margin-bottom: 10px;">Multi-Page PDF Extraction</h3>
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
+                Extracts complete text page-by-page using PyMuPDF, detects empty or image-only pages, and retains exact page references for audit trails.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+            </div>
+            <h3 style="font-size: 19px; font-weight: 700; margin-bottom: 10px;">DOCX Structural Extraction</h3>
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
+                Parses Microsoft Word documents extracting headings, body paragraphs, and multi-column tables while preserving structural hierarchy.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+            </div>
+            <h3 style="font-size: 19px; font-weight: 700; margin-bottom: 10px;">Sentence-Boundary Chunking</h3>
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
+                Divides long texts into coherent analytical passages respecting punctuation and sentence structure with 15–25 word controlled overlap.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+            </div>
+            <h3 style="font-size: 19px; font-weight: 700; margin-bottom: 10px;">Word-Weighted Aggregation</h3>
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
+                Replaces unweighted averages with exact mathematical word-weighting, ensuring that document scores reflect the true volume of each passage.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </div>
+            <h3 style="font-size: 19px; font-weight: 700; margin-bottom: 10px;">Dual PDF &amp; Markdown Reports</h3>
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
+                Export independent AI Content Detection and Similarity reports with inline highlighted passages, metadata, and methodology disclosures.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+            </div>
+            <h3 style="font-size: 19px; font-weight: 700; margin-bottom: 10px;">Local Corpus Comparison</h3>
+            <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
+                Screens documents against indexed reference documents using normalized n-gram shingling with quote and bibliography filtering.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- 3-Step Workflow Section ("How It Works") -->
+<div class="card" id="how-it-works" style="margin-top: 48px; padding: 44px 36px;">
+    <div style="text-align: center; margin-bottom: 36px;">
+        <span class="badge badge-neutral" style="margin-bottom: 10px;">Architecture</span>
+        <h2 style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em;">How It Works</h2>
+        <p style="font-size: 16px; color: var(--text-secondary); margin-top: 6px;">A transparent, three-step statistical evaluation pipeline</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+        <div style="background: var(--bg-subtle); padding: 28px 24px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); position: relative;">
+            <div style="display: inline-block; font-size: 12px; font-weight: 800; color: var(--verso-black); background: var(--verso-warm-beige); padding: 4px 10px; border-radius: var(--radius-full); margin-bottom: 14px; letter-spacing: 0.05em;">STEP 01</div>
+            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--text-primary);">Ingestion &amp; Structural Extraction</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.65;">
+                Upload Adobe PDF, Microsoft Word DOCX, or paste raw text. TextLens extracts page blocks, headings, paragraphs, and tables cleanly while flagging blank or image-only pages.
+            </p>
+        </div>
+
+        <div style="background: var(--bg-subtle); padding: 28px 24px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); position: relative;">
+            <div style="display: inline-block; font-size: 12px; font-weight: 800; color: var(--verso-black); background: var(--verso-warm-beige); padding: 4px 10px; border-radius: var(--radius-full); margin-bottom: 14px; letter-spacing: 0.05em;">STEP 02</div>
+            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--text-primary);">Sentence-Boundary Segmentation</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.65;">
+                Long documents are segmented along sentence boundaries with overlapping context windows so every passage maps back to its original page and paragraph offset.
+            </p>
+        </div>
+
+        <div style="background: var(--bg-subtle); padding: 28px 24px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); position: relative;">
+            <div style="display: inline-block; font-size: 12px; font-weight: 800; color: var(--verso-black); background: var(--verso-warm-beige); padding: 4px 10px; border-radius: var(--radius-full); margin-bottom: 14px; letter-spacing: 0.05em;">STEP 03</div>
+            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--text-primary);">Calibrated Ensemble Scoring</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.65;">
+                Combines 35,000 sublinear TF-IDF lexical weights with 73 linguistic cadence features under isotonic calibration and word-weighted aggregation.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
