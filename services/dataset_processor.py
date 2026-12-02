@@ -10,6 +10,8 @@ import re
 import hashlib
 import json
 import random
+import argparse
+from pathlib import Path
 from typing import Dict, List
 import pyarrow.parquet as pq
 import pandas as pd
@@ -35,18 +37,23 @@ def clean_text_preserve_structure(text: str) -> str:
 
 
 class DatasetProcessor:
-    def __init__(self, dataset_dir: str = "Datasets", output_dir: str = "dataset/processed", reports_dir: str = "dataset/reports"):
-        self.dataset_dir = dataset_dir
-        self.output_dir = output_dir
-        self.reports_dir = reports_dir
+    def __init__(self, dataset_dir: str = None, output_dir: str = None, reports_dir: str = None):
+        project_root = Path(__file__).resolve().parent.parent
+        self.dataset_dir = str(Path(dataset_dir) if dataset_dir else project_root / "Datasets")
+        self.output_dir = str(Path(output_dir) if output_dir else project_root / "dataset" / "processed")
+        self.reports_dir = str(Path(reports_dir) if reports_dir else project_root / "dataset" / "reports")
         os.makedirs(self.output_dir, exist_ok=True)
         os.makedirs(self.reports_dir, exist_ok=True)
 
     def discover_files(self) -> List[str]:
-        files = sorted(glob.glob(os.path.join(self.dataset_dir, "*.parquet")))
-        if not files:
-            alt_path = os.path.join(os.path.dirname(__file__), "..", "Datasets")
-            files = sorted(glob.glob(os.path.join(alt_path, "*.parquet")))
+        expected = [os.path.join(self.dataset_dir, f"dataset_{index:03d}.parquet") for index in range(30)]
+        missing = [path for path in expected if not os.path.isfile(path)]
+        if missing:
+            raise FileNotFoundError(
+                "No complete 30-partition dataset found. Missing: "
+                + ", ".join(os.path.basename(path) for path in missing)
+            )
+        files = expected
         return files
 
     def process_and_sample(self, target_samples: int = 100000, min_chars: int = 35, min_words: int = 6) -> Dict:
@@ -57,10 +64,19 @@ class DatasetProcessor:
         total_discovered_rows = 0
         file_metadata = []
         for f in files:
-            pf = pq.ParquetFile(f)
-            nrows = pf.metadata.num_rows
-            total_discovered_rows += nrows
-            file_metadata.append({"file": os.path.basename(f), "rows": nrows})
+            try:
+                pf = pq.ParquetFile(f)
+                nrows = pf.metadata.num_rows
+                required = {"text", "source", "genre"}
+                if not required.issubset(set(pf.schema_arrow.names)):
+                    raise ValueError(
+                        f"{os.path.basename(f)} missing required columns: "
+                        f"{sorted(required - set(pf.schema_arrow.names))}"
+                    )
+                total_discovered_rows += nrows
+                file_metadata.append({"file": os.path.basename(f), "rows": nrows})
+            except Exception as exc:
+                raise RuntimeError(f"Cannot read Parquet partition {f}: {exc}") from exc
 
         print(f"Discovered {len(files)} parquet files with {total_discovered_rows:,} total rows.", flush=True)
         print(f"Targeting a balanced representative extraction of {target_samples:,} high-quality samples.", flush=True)
@@ -123,10 +139,18 @@ class DatasetProcessor:
                         continue
                     seen_hashes.add(text_hash)
 
-                    src_str = str(source_val) if source_val is not None else "unknown"
+                    src_str = str(source_val).strip() if source_val is not None else ""
                     gen_str = str(genre_val) if genre_val is not None else "general"
-                    is_human = (src_str.lower() == 'human')
-                    label = 0 if is_human else 1
+                    src_lower = src_str.lower()
+                    if src_lower == "human":
+                        is_human = True
+                        label = 0
+                    elif src_lower and src_lower not in {"unknown", "none", "null"}:
+                        is_human = False
+                        label = 1
+                    else:
+                        total_rejected_empty_or_short += 1
+                        continue
 
                     record = {
                         "text": cleaned,
@@ -250,5 +274,11 @@ class DatasetProcessor:
 
 
 if __name__ == "__main__":
-    processor = DatasetProcessor()
-    processor.process_and_sample(target_samples=100000)
+    parser = argparse.ArgumentParser(description="Process downloaded TextLens Parquet partitions.")
+    parser.add_argument("--dataset-dir", default=str(Path(__file__).resolve().parent.parent / "Datasets"))
+    parser.add_argument("--output-dir", default=str(Path(__file__).resolve().parent.parent / "dataset" / "processed"))
+    parser.add_argument("--reports-dir", default=str(Path(__file__).resolve().parent.parent / "dataset" / "reports"))
+    parser.add_argument("--target-samples", type=int, default=100000)
+    args = parser.parse_args()
+    processor = DatasetProcessor(args.dataset_dir, args.output_dir, args.reports_dir)
+    processor.process_and_sample(target_samples=args.target_samples)

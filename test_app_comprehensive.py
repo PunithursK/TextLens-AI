@@ -8,8 +8,10 @@ import os
 import io
 import json
 import unittest
+import tempfile
 import pymupdf
 import docx
+import app as app_module
 from app import app
 import database.db as db
 
@@ -21,7 +23,18 @@ class TextLensTestCase(unittest.TestCase):
         app.config["WTF_CSRF_ENABLED"] = False
         cls.client = app.test_client()
 
-        # Initialize DB
+        cls.temp_dir = tempfile.TemporaryDirectory(prefix="textlens_tests_")
+        cls.original_db_path = db.DB_PATH
+        cls.original_upload_folder = app_module.UPLOAD_FOLDER
+        cls.original_exports_folder = app_module.EXPORTS_FOLDER
+        db.DB_PATH = os.path.join(cls.temp_dir.name, "textlens.db")
+        app_module.UPLOAD_FOLDER = os.path.join(cls.temp_dir.name, "uploads")
+        app_module.EXPORTS_FOLDER = os.path.join(app_module.UPLOAD_FOLDER, "exports")
+        os.makedirs(app_module.EXPORTS_FOLDER, exist_ok=True)
+        app.config["UPLOAD_FOLDER"] = app_module.UPLOAD_FOLDER
+        app_module.doc_extractor.upload_folder = app_module.UPLOAD_FOLDER
+        app_module.doc_processor.upload_folder = app_module.UPLOAD_FOLDER
+
         db.init_db()
 
         # Create sample multi-page PDF
@@ -57,6 +70,13 @@ class TextLensTestCase(unittest.TestCase):
                     os.remove(f)
                 except Exception:
                     pass
+        db.DB_PATH = cls.original_db_path
+        app_module.UPLOAD_FOLDER = cls.original_upload_folder
+        app_module.EXPORTS_FOLDER = cls.original_exports_folder
+        app.config["UPLOAD_FOLDER"] = cls.original_upload_folder
+        app_module.doc_extractor.upload_folder = cls.original_upload_folder
+        app_module.doc_processor.upload_folder = cls.original_upload_folder
+        cls.temp_dir.cleanup()
 
     def test_01_homepage_and_dashboard_loads(self):
         """Test Homepage (GET /) and Dashboard (GET /dashboard) routes."""

@@ -157,6 +157,8 @@ def train_and_evaluate_all():
             print(f"Could not evaluate baseline model: {e}", flush=True)
 
     # 2. EVALUATE PRESERVED UPGRADED V1 MODEL
+    v1_m = None
+    v1_v = None
     v1_model_path = "models/baseline/upgraded_v1_model.pkl"
     v1_vec_path = "models/baseline/upgraded_v1_vectorizer.pkl"
     if os.path.exists(v1_model_path) and os.path.exists(v1_vec_path):
@@ -216,10 +218,12 @@ def train_and_evaluate_all():
     )
     results["models"]["upgraded"] = v2_results
 
-    # Compare V1 and V2: select the best model
-    v1_acc = results["models"].get("upgraded_v1", {}).get("accuracy", 0.0)
-    v2_acc = v2_results.get("accuracy", 0.0)
-    print(f"\nModel Comparison: V1 Accuracy = {v1_acc*100:.2f}% vs V2 Accuracy = {v2_acc*100:.2f}%", flush=True)
+    # Select models using validation data only; retain the test set for final evaluation.
+    v1_val_results = evaluate_model_performance(v1_m, v1_v, val_df, model_name="TextLens Upgraded V1 Validation") if 'v1_m' in locals() else None
+    v2_val_results = evaluate_model_performance(calibrated_model_v2, vectorizer_v2, val_df, model_name="TextLens Upgraded V2 Validation")
+    v1_acc = v1_val_results.get("accuracy", 0.0) if v1_val_results else 0.0
+    v2_acc = v2_val_results.get("accuracy", 0.0)
+    print(f"\nValidation Model Comparison: V1 Accuracy = {v1_acc*100:.2f}% vs V2 Accuracy = {v2_acc*100:.2f}%", flush=True)
 
     winning_model = calibrated_model_v2 if v2_acc >= v1_acc else v1_m
     winning_vectorizer = vectorizer_v2 if v2_acc >= v1_acc else v1_v

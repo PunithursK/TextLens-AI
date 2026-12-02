@@ -68,7 +68,7 @@
         {% set ens_acc = eval_ens.get('accuracy', 0.9093) * 100 %}
         {% set ens_auc = eval_ens.get('roc_auc', 0.9700) %}
         <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.6;">
-            <strong>{{ model_info.active_model_name }}</strong> combines {{ "{:,}".format(model_info.vocab_size) }} sublinear TF-IDF features with 73 linguistic cadence &amp; stylometric signals under isotonic calibration.
+            <strong>{{ model_info.active_model_name }}</strong> combines {{ "{:,}".format(model_info.vocab_size) }} sublinear TF-IDF features with 73 linguistic cadence &amp; stylometric signals under sigmoid calibration.
         </p>
         <ul style="list-style: none; font-size: 14px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px;">
             <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
@@ -77,7 +77,7 @@
             </li>
             <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
                 <span>Calibration Architecture:</span>
-                <strong style="color: var(--text-primary);">Isotonic Ensemble (0.39–0.78 Uncertain)</strong>
+                <strong style="color: var(--text-primary);">Sigmoid-Calibrated Ensemble (0.39–0.78 Uncertain)</strong>
             </li>
             <li style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
                 <span>Holdout Test Accuracy:</span>

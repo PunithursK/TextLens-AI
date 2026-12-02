@@ -10,7 +10,10 @@ import json
 from datetime import datetime
 from typing import List, Dict, Optional, Any, Union
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "textlens.db")
+DB_PATH = os.environ.get(
+    "TEXTLENS_DB_PATH",
+    os.path.join(os.path.dirname(__file__), "textlens.db"),
+)
 
 
 def get_db_connection():

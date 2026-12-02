@@ -56,7 +56,10 @@ class ModelService:
         if getattr(self, '_initialized', False):
             return
 
-        self.models_dir = models_dir
+        if not os.path.isabs(models_dir):
+            project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            models_dir = os.path.join(project_root, models_dir)
+        self.models_dir = os.path.abspath(models_dir)
         self.device = "cuda" if (TRANSFORMERS_AVAILABLE and torch.cuda.is_available()) else "cpu"
         
         self.active_model_type = "ensemble" # "ensemble", "upgraded", "transformer", or "baseline"

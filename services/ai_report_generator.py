@@ -274,7 +274,7 @@ class AIReportGenerator:
         page.insert_text((div_x + 10, y + 28), "ENSEMBLE PROFILE", fontsize=7, fontname="hebo", color=cls.COLOR_TEXT_MUTED)
         page.insert_text((div_x + 10, y + 52), "74", fontsize=20, fontname="hebo", color=cls.COLOR_VIOLET_DEEP)
         page.insert_text((div_x + 36, y + 50), "Features", fontsize=8.5, fontname="hebo", color=cls.COLOR_TEXT_BODY)
-        page.insert_text((div_x + 10, y + 72), "Isotonic Calibration", fontsize=7.5, fontname="hebo", color=cls.COLOR_TEXT_BODY)
+        page.insert_text((div_x + 10, y + 72), "Sigmoid Calibration", fontsize=7.5, fontname="hebo", color=cls.COLOR_TEXT_BODY)
         page.insert_text((div_x + 10, y + 84), "Uncertain Band: 0.39 - 0.78", fontsize=6.8, fontname="helv", color=cls.COLOR_TEXT_MUTED)
         page.insert_text((div_x + 10, y + 106), "Statistical Indicator Only", fontsize=6.5, fontname="hebo", color=cls.COLOR_VIOLET_DEEP)
 
@@ -337,7 +337,7 @@ class AIReportGenerator:
         # -------------------------------------------------------------
         notice_p1 = (
             "TextLens evaluates documents with a 5-layer analytical pipeline (token predictability, sentence burstiness, "
-            "stylometry, discourse vocabulary, and an isotonic-calibrated ensemble). Scores represent statistical "
+            "stylometry, discourse vocabulary, and a sigmoid-calibrated ensemble). Scores represent statistical "
             "similarity to synthetic training distributions rather than definitive proof of authorship."
         )
         notice_p2 = (
@@ -519,7 +519,7 @@ class AIReportGenerator:
             ("Burstiness Entropy", "Sentence length variance and structural cadence across paragraphs."),
             ("Stylometric Uniformity", "Type-Token Ratio (TTR), lexical richness, and function word balance."),
             ("Vocabulary Diversity", "Hapax legomena density and discourse transition frequency."),
-            ("Ensemble Calibration", "74-feature isotonic model with a 0.39 - 0.78 uncertain range.")
+            ("Ensemble Calibration", "74-feature sigmoid-calibrated model with a 0.39 - 0.78 uncertain range.")
         ]
 
         leg_y = y
@@ -626,7 +626,7 @@ class AIReportGenerator:
 
     @classmethod
     def _draw_page4(cls, page: pymupdf.Page, ai_data: Dict[str, Any], sub_id: str):
-        """Page 4: 5-Layer Framework, Isotonic Calibration, and Boundaries."""
+        """Page 4: 5-Layer Framework, Sigmoid Calibration, and Boundaries."""
         y = 66.0
 
         page.insert_text((cls.MARGIN_LEFT, y + 16), "Methodology & Interpretation Guidelines", fontsize=14, fontname="hebo", color=cls.COLOR_TEXT_TITLE)
@@ -651,7 +651,7 @@ class AIReportGenerator:
             ("Layer 4 • Discourse & Transition Patterns",
              "Identifies repetitive transition openers, hedge expressions, and rigid structural symmetry."),
             ("Layer 5 • Calibrated 74-Feature Ensemble (0.39 - 0.78 Uncertain Band)",
-             "Combines TF-IDF text representation with 73 engineered linguistic features plus isotonic calibration. "
+             "Combines TF-IDF text representation with 73 engineered linguistic features plus sigmoid calibration. "
              "Scores between 0.39 and 0.78 fall in the uncertain band to minimize overconfident classification errors.")
         ]
 

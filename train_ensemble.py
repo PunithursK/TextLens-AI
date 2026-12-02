@@ -23,6 +23,7 @@ import sys
 import time
 import json
 import pickle
+import hashlib
 from datetime import datetime
 from typing import Dict, Any, List, Tuple, Optional
 
@@ -141,6 +142,13 @@ def get_or_extract_features(
         subset_df = df.reset_index(drop=True)
 
     y = subset_df['label'].to_numpy(dtype=np.int32)
+    text_hash = hashlib.sha256(
+        json.dumps(
+            subset_df[['text', 'label']].to_dict(orient='records'),
+            sort_keys=True,
+            ensure_ascii=False,
+        ).encode("utf-8")
+    ).hexdigest()
 
     if os.path.exists(cache_file):
         print(f"Loading cached features from {cache_file}...", flush=True)
@@ -148,7 +156,8 @@ def get_or_extract_features(
         l1_probs = data['l1_probs']
         ling_feats = data['ling_feats']
         cached_y = data['y']
-        if len(cached_y) == len(y) and np.array_equal(cached_y, y):
+        cached_hash = str(data['text_hash'][0]) if 'text_hash' in data else None
+        if len(cached_y) == len(y) and np.array_equal(cached_y, y) and cached_hash == text_hash:
             print(f"Successfully loaded {len(l1_probs):,} cached samples (L1 shape: {l1_probs.shape}, Ling shape: {ling_feats.shape}).", flush=True)
             return l1_probs, ling_feats, y, subset_df
         else:
@@ -175,7 +184,8 @@ def get_or_extract_features(
         cache_file,
         l1_probs=l1_probs,
         ling_feats=ling_feats,
-        y=y
+        y=y,
+        text_hash=np.array([text_hash])
     )
     print(f"Cached {len(l1_probs):,} samples to {cache_file}.", flush=True)
 

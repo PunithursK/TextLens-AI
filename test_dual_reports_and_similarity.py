@@ -8,6 +8,8 @@ import os
 import io
 import json
 import unittest
+import tempfile
+import shutil
 import pymupdf
 import docx
 
@@ -123,8 +125,12 @@ class TestSentenceAndBlockLevelAI(unittest.TestCase):
 
 class TestDualReportPDFGenerators(unittest.TestCase):
     def setUp(self):
-        self.out_dir = "uploads/exports"
+        self.temp_dir = tempfile.TemporaryDirectory(prefix="textlens_report_tests_")
+        self.out_dir = os.path.join(self.temp_dir.name, "exports")
         os.makedirs(self.out_dir, exist_ok=True)
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
 
     def test_ai_report_generator_pdf(self):
         """Verifies AI Content Detection Report PDF creation and layout validity."""

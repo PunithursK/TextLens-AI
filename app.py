@@ -8,6 +8,7 @@ import os
 import uuid
 import json
 import zipfile
+import io
 import pymupdf
 from datetime import datetime
 from flask import (
@@ -45,8 +46,14 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
 # Uploads and temporary files
-UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "uploads")
-EXPORTS_FOLDER = os.path.join(UPLOAD_FOLDER, "exports")
+UPLOAD_FOLDER = os.environ.get(
+    "TEXTLENS_UPLOAD_DIR",
+    os.path.join(os.path.dirname(__file__), "uploads"),
+)
+EXPORTS_FOLDER = os.environ.get(
+    "TEXTLENS_EXPORT_DIR",
+    os.path.join(UPLOAD_FOLDER, "exports"),
+)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(EXPORTS_FOLDER, exist_ok=True)
 
@@ -699,7 +706,9 @@ def export_ai_pdf(analysis_id):
             }
         AIReportGenerator.generate_pdf(ai_data, doc_meta, file_path)
 
-    return send_file(file_path, as_attachment=True, download_name=filename, mimetype="application/pdf")
+    with open(file_path, "rb") as pdf_file:
+        payload = io.BytesIO(pdf_file.read())
+    return send_file(payload, as_attachment=True, download_name=filename, mimetype="application/pdf")
 
 
 @app.route("/api/export/<analysis_id>/similarity-pdf")
@@ -724,7 +733,9 @@ def export_similarity_pdf(analysis_id):
             sim_data = _ensure_similarity_annotations(sim_data, doc_meta)
         SimilarityReportGenerator.generate_pdf(sim_data, doc_meta, file_path)
 
-    return send_file(file_path, as_attachment=True, download_name=filename, mimetype="application/pdf")
+    with open(file_path, "rb") as pdf_file:
+        payload = io.BytesIO(pdf_file.read())
+    return send_file(payload, as_attachment=True, download_name=filename, mimetype="application/pdf")
 
 
 @app.route("/api/export/<analysis_id>/markdown")
@@ -744,7 +755,9 @@ def export_markdown(analysis_id):
     with open(file_path, "w", encoding="utf-8") as f:
         f.write(md_content)
 
-    return send_file(file_path, as_attachment=True, download_name=filename, mimetype="text/markdown")
+    with open(file_path, "rb") as md_file:
+        payload = io.BytesIO(md_file.read())
+    return send_file(payload, as_attachment=True, download_name=filename, mimetype="text/markdown")
 
 
 @app.route("/api/export/<analysis_id>/pdf")
@@ -761,7 +774,9 @@ def export_pdf(analysis_id):
 
     ReportGenerator.generate_pdf_report(details, file_path)
 
-    return send_file(file_path, as_attachment=True, download_name=filename, mimetype="application/pdf")
+    with open(file_path, "rb") as pdf_file:
+        payload = io.BytesIO(pdf_file.read())
+    return send_file(payload, as_attachment=True, download_name=filename, mimetype="application/pdf")
 
 
 @app.route("/api/analyze-text", methods=["POST"])

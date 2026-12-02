@@ -9,9 +9,12 @@ import json
 import time
 import zipfile
 import unittest
+import tempfile
+import os
 import pymupdf
 import docx
 
+import app as app_module
 from app import app, EXPORTS_FOLDER, UPLOAD_FOLDER
 import database as db
 import document_processor as dp
@@ -25,13 +28,22 @@ class TextLensQASuite(unittest.TestCase):
         app.config["WTF_CSRF_ENABLED"] = False
         cls.client = app.test_client()
 
-        # Database setup
+        cls.temp_dir = tempfile.TemporaryDirectory(prefix="textlens_qa_tests_")
+        cls.original_db_path = db.DB_PATH
+        cls.original_upload_folder = app_module.UPLOAD_FOLDER
+        cls.original_exports_folder = app_module.EXPORTS_FOLDER
+        db.DB_PATH = os.path.join(cls.temp_dir.name, "textlens.db")
+        app_module.UPLOAD_FOLDER = os.path.join(cls.temp_dir.name, "uploads")
+        app_module.EXPORTS_FOLDER = os.path.join(app_module.UPLOAD_FOLDER, "exports")
+        os.makedirs(app_module.EXPORTS_FOLDER, exist_ok=True)
+        app.config["UPLOAD_FOLDER"] = app_module.UPLOAD_FOLDER
+        app_module.doc_extractor.upload_folder = app_module.UPLOAD_FOLDER
+        app_module.doc_processor.upload_folder = app_module.UPLOAD_FOLDER
+        globals()["UPLOAD_FOLDER"] = app_module.UPLOAD_FOLDER
+        globals()["EXPORTS_FOLDER"] = app_module.EXPORTS_FOLDER
+
         db.init_db()
         db.delete_all_analyses()
-
-        # Directories setup
-        os.makedirs(EXPORTS_FOLDER, exist_ok=True)
-        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
         # Generate sample valid PDF
         cls.valid_pdf_path = "qa_valid_sample.pdf"
@@ -71,6 +83,15 @@ class TextLensQASuite(unittest.TestCase):
                     os.remove(f)
                 except Exception:
                     pass
+        db.DB_PATH = cls.original_db_path
+        app_module.UPLOAD_FOLDER = cls.original_upload_folder
+        app_module.EXPORTS_FOLDER = cls.original_exports_folder
+        app.config["UPLOAD_FOLDER"] = cls.original_upload_folder
+        app_module.doc_extractor.upload_folder = cls.original_upload_folder
+        app_module.doc_processor.upload_folder = cls.original_upload_folder
+        globals()["UPLOAD_FOLDER"] = cls.original_upload_folder
+        globals()["EXPORTS_FOLDER"] = cls.original_exports_folder
+        cls.temp_dir.cleanup()
 
     # =========================================================================
     # CHECKLIST ITEM 2: Test Every Page Route via Automated Client Tests

@@ -392,34 +392,42 @@
             <span class="badge badge-coral">Domain Robustness</span>
         </div>
         <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
-            Cross-genre accuracy across diverse writing registers in the <code>Majkel1337/Detect-AI</code> benchmark:
+            Verified ensemble accuracy by genre label in the <code>Majkel1337/Detect-AI</code> holdout split:
         </p>
 
         <div>
             <div class="genre-row">
-                <span style="font-weight: 600; color: var(--text-primary);">NYT Editorial &amp; Longform Essays</span>
-                <strong style="color: var(--status-human);">93.6% Accuracy (F1: 93.5%)</strong>
+                <span style="font-weight: 600; color: var(--text-primary);">Blogs</span>
+                <strong style="color: var(--status-human);">92.37% Accuracy (F1: 92.40%)</strong>
             </div>
             <div class="genre-row">
-                <span style="font-weight: 600; color: var(--text-primary);">Wikipedia &amp; WikiQA Articles</span>
-                <strong style="color: var(--status-human);">91.2% Accuracy (F1: 91.1%)</strong>
+                <span style="font-weight: 600; color: var(--text-primary);">Natural Questions</span>
+                <strong style="color: var(--status-human);">70.82% Accuracy (F1: 70.56%)</strong>
             </div>
             <div class="genre-row">
-                <span style="font-weight: 600; color: var(--text-primary);">Narrative Stories &amp; SQuAD Contexts</span>
-                <strong style="color: var(--status-human);">92.4% Accuracy (F1: 92.3%)</strong>
+                <span style="font-weight: 600; color: var(--text-primary);">NYT Articles</span>
+                <strong style="color: var(--status-human);">99.60% Accuracy (F1: 99.80%)</strong>
             </div>
             <div class="genre-row">
-                <span style="font-weight: 600; color: var(--text-primary);">Reddit Discussions &amp; Social Forums</span>
-                <strong style="color: var(--status-human);">85.2% Accuracy (F1: 85.0%)</strong>
+                <span style="font-weight: 600; color: var(--text-primary);">NYT Comments</span>
+                <strong style="color: var(--status-human);">93.26% Accuracy (F1: 93.27%)</strong>
             </div>
             <div class="genre-row">
-                <span style="font-weight: 600; color: var(--text-primary);">Conversational Queries &amp; Short Responses</span>
-                <strong style="color: var(--status-uncertain);">76.4% Accuracy (F1: 75.9%)</strong>
+                <span style="font-weight: 600; color: var(--text-primary);">Reddit</span>
+                <strong style="color: var(--status-human);">83.14% Accuracy (F1: 83.07%)</strong>
+            </div>
+            <div class="genre-row">
+                <span style="font-weight: 600; color: var(--text-primary);">Tweets</span>
+                <strong style="color: var(--status-human);">93.80% Accuracy (F1: 96.80%)</strong>
+            </div>
+            <div class="genre-row">
+                <span style="font-weight: 600; color: var(--text-primary);">XSum</span>
+                <strong style="color: var(--status-human);">99.49% Accuracy (F1: 99.49%)</strong>
             </div>
         </div>
 
         <div style="margin-top: 20px; padding: 14px 18px; background: var(--bg-subtle); border-radius: var(--radius-sm); font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
-            <strong>Domain Insight:</strong> Formal articles and longform essays exhibit extensive stylometric and burstiness evidence (>98% accuracy for passages &gt;150 words). Short conversational texts trigger evidence insufficiency guards, properly shifting to calibrated uncertainty.
+            <strong>Domain Insight:</strong> Accuracy varies substantially by dataset genre. The holdout has 616 uncertain decisions (6.16%) using the calibrated 0.39–0.78 uncertainty band.
         </div>
     </div>
 </div>

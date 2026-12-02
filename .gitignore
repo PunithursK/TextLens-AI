@@ -2,9 +2,14 @@
 # TextLens — Git Ignore Rules
 # ==============================================================================
 
-# 1. Raw 7.5 GB Hugging Face Parquet Dataset (LOCAL ONLY - Do not push to GitHub)
+# 1. Raw Hugging Face datasets (LOCAL ONLY - Do not push to GitHub)
 Datasets/
+dataset/
+datasets/
 dataset_*.parquet
+*.parquet
+*.arrow
+*.feather
 
 # 2. Track Processed Splits and Reports (KEEP IN GITHUB)
 !dataset/
@@ -47,5 +52,6 @@ runs/
 # 9. Environment & Secrets
 .env
 .env.*
+!.env.example
 .DS_Store
 Thumbs.db
